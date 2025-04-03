@@ -1,19 +1,8 @@
 # TodoFlow
 
-A task management application to help you organize and track your todos efficiently.
+**URL**: https://todoflow-app.netlify.app
 
-## Features
-
-- Create, edit, and delete tasks
-- Organize tasks by categories
-- Track completion status
-- User-friendly interface
-
-## Getting Started
-
-1. Clone this repository
-2. Install dependencies
-3. Run the application
+A modern, feature-rich task management application built with React and TypeScript, designed to boost productivity and streamline workflow management.
 
 ## 🌟 Key Features
 
