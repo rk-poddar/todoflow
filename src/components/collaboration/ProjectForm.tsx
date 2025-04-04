@@ -1,32 +1,32 @@
 import { Button } from '@/components/ui/button';
 import { Calendar } from "@/components/ui/calendar";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
 } from '@/components/ui/command';
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
 } from '@/components/ui/popover';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
@@ -114,17 +114,21 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6 pt-2">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 xs:space-y-5 md:space-y-6 pt-1 xs:pt-2">
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Project Name</FormLabel>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Project Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter project name" {...field} />
+                <Input 
+                  placeholder="Enter project name" 
+                  {...field} 
+                  className="h-8 xs:h-9 text-xs md:text-sm"
+                />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
@@ -133,43 +137,43 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
           control={form.control}
           name="description"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Description</FormLabel>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Description</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Enter project description"
-                  className="resize-none"
+                  className="resize-none h-20 text-xs md:text-sm"
                   {...field}
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
         
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xs:gap-5 md:gap-6 xs:grid-cols-2">
           <FormField
             control={form.control}
             name="status"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Status</FormLabel>
+              <FormItem className="space-y-1 xs:space-y-2">
+                <FormLabel className="text-xs md:text-sm">Status</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                 >
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-8 xs:h-9 text-xs md:text-sm">
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="In Progress">In Progress</SelectItem>
-                    <SelectItem value="On Hold">On Hold</SelectItem>
-                    <SelectItem value="Completed">Completed</SelectItem>
+                    <SelectItem value="In Progress" className="text-xs md:text-sm">In Progress</SelectItem>
+                    <SelectItem value="On Hold" className="text-xs md:text-sm">On Hold</SelectItem>
+                    <SelectItem value="Completed" className="text-xs md:text-sm">Completed</SelectItem>
                   </SelectContent>
                 </Select>
-                <FormMessage />
+                <FormMessage className="text-[10px] xs:text-xs" />
               </FormItem>
             )}
           />
@@ -178,40 +182,41 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
             control={form.control}
             name="completion"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Completion (%)</FormLabel>
+              <FormItem className="space-y-1 xs:space-y-2">
+                <FormLabel className="text-xs md:text-sm">Completion (%)</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
                     min="0"
                     max="100"
                     placeholder="Completion percentage"
+                    className="h-8 xs:h-9 text-xs md:text-sm"
                     {...field}
                     onChange={(e) =>
                       field.onChange(Number(e.target.value))
                     }
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage className="text-[10px] xs:text-xs" />
               </FormItem>
             )}
           />
         </div>
         
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xs:gap-5 md:gap-6 xs:grid-cols-2">
           <FormField
             control={form.control}
             name="startDate"
             render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>Start Date</FormLabel>
+              <FormItem className="flex flex-col space-y-1 xs:space-y-2">
+                <FormLabel className="text-xs md:text-sm">Start Date</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full pl-3 text-left font-normal",
+                          "w-full pl-3 text-left font-normal h-8 xs:h-9 text-xs md:text-sm",
                           !field.value && "text-muted-foreground"
                         )}
                       >
@@ -220,7 +225,7 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
                         ) : (
                           <span>Select start date</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ml-auto h-3 w-3 xs:h-4 xs:w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -230,10 +235,11 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
                       selected={field.value}
                       onSelect={field.onChange}
                       initialFocus
+                      className="text-xs md:text-sm"
                     />
                   </PopoverContent>
                 </Popover>
-                <FormMessage />
+                <FormMessage className="text-[10px] xs:text-xs" />
               </FormItem>
             )}
           />
@@ -242,15 +248,15 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
             control={form.control}
             name="endDate"
             render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>End Date</FormLabel>
+              <FormItem className="flex flex-col space-y-1 xs:space-y-2">
+                <FormLabel className="text-xs md:text-sm">End Date</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
                         className={cn(
-                          "w-full pl-3 text-left font-normal",
+                          "w-full pl-3 text-left font-normal h-8 xs:h-9 text-xs md:text-sm",
                           !field.value && "text-muted-foreground"
                         )}
                       >
@@ -259,7 +265,7 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
                         ) : (
                           <span>Select end date</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ml-auto h-3 w-3 xs:h-4 xs:w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -268,15 +274,12 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
                       mode="single"
                       selected={field.value}
                       onSelect={field.onChange}
-                      disabled={(date) => {
-                        const startDate = form.getValues("startDate");
-                        return startDate ? date < startDate : false;
-                      }}
                       initialFocus
+                      className="text-xs md:text-sm"
                     />
                   </PopoverContent>
                 </Popover>
-                <FormMessage />
+                <FormMessage className="text-[10px] xs:text-xs" />
               </FormItem>
             )}
           />
@@ -286,68 +289,88 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
           control={form.control}
           name="teamMembers"
           render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel>Team Members</FormLabel>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant="outline"
-                      role="combobox"
-                      className={cn(
-                        "w-full justify-between",
-                        !field.value?.length && "text-muted-foreground"
-                      )}
-                    >
-                      {field.value?.length 
-                        ? `${field.value.length} members selected` 
-                        : "Select team members"}
-                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-full p-0">
-                  <Command>
-                    <CommandInput placeholder="Search members..." />
-                    <CommandEmpty>No member found.</CommandEmpty>
-                    <CommandGroup>
-                      {members.map((member) => (
-                        <CommandItem
-                          key={member.id}
-                          value={member.name}
-                          onSelect={() => {
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Team Members</FormLabel>
+              <FormControl>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className={cn(
+                          "w-full justify-between h-8 xs:h-9 text-xs md:text-sm pl-3",
+                          !field.value?.length && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value?.length
+                          ? `${field.value.length} member${field.value.length > 1 ? "s" : ""} selected`
+                          : "Select team members"}
+                        <ChevronsUpDown className="ml-2 h-3 w-3 xs:h-4 xs:w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0">
+                    <Command className="w-full">
+                      <CommandInput 
+                        placeholder="Search members..." 
+                        className="h-8 text-xs md:text-sm" 
+                      />
+                      <CommandEmpty className="text-xs py-2">No members found.</CommandEmpty>
+                      {members.length > 0 ? (
+                        <CommandGroup className="max-h-[200px] overflow-auto">
+                          {members.map((member) => {
                             const isSelected = field.value?.includes(member.id);
-                            const newValue = isSelected
-                              ? field.value?.filter(id => id !== member.id)
-                              : [...(field.value || []), member.id];
-                            field.onChange(newValue);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              field.value?.includes(member.id) 
-                                ? "opacity-100" 
-                                : "opacity-0"
-                            )}
-                          />
-                          {member.name}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-              <FormMessage />
+                            return (
+                              <CommandItem
+                                key={member.id}
+                                value={member.id}
+                                onSelect={() => {
+                                  const newValue = isSelected
+                                    ? field.value?.filter(id => id !== member.id)
+                                    : [...(field.value || []), member.id];
+                                  field.onChange(newValue);
+                                }}
+                                className="text-xs md:text-sm"
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-3 w-3 xs:h-4 xs:w-4",
+                                    isSelected ? "opacity-100" : "opacity-0"
+                                  )}
+                                />
+                                {member.name} ({member.role})
+                              </CommandItem>
+                            );
+                          })}
+                        </CommandGroup>
+                      ) : (
+                        <div className="py-6 text-center text-xs text-muted-foreground">
+                          No team members available
+                        </div>
+                      )}
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </FormControl>
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
         
-        <div className="flex justify-between space-x-2 pt-4">
-          <Button variant="outline" type="button" onClick={onCancel}>
+        <div className="flex justify-between gap-2 pt-2 xs:pt-3 md:pt-4">
+          <Button 
+            variant="outline" 
+            type="button" 
+            onClick={onCancel}
+            className="h-7 xs:h-8 text-xs xs:text-sm"
+          >
             Cancel
           </Button>
-          <Button type="submit">
+          <Button 
+            type="submit"
+            className="h-7 xs:h-8 text-xs xs:text-sm"
+          >
             {project ? 'Update Project' : 'Create Project'}
           </Button>
         </div>

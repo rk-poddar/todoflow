@@ -37,7 +37,7 @@ export const Layout = ({ children }: LayoutProps) => {
             isMobile && "ml-0"
           )}
         >
-          <div className={getCompactClass("px-6 py-6 max-w-7xl w-full mx-auto")}>
+          <div className={getCompactClass("px-1 max-w-7xl w-full mx-auto")}>
             {children}
           </div>
         </main>

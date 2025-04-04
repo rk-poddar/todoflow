@@ -1,11 +1,11 @@
 import {
-  Card, CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
+    Card, CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle
 } from '@/components/ui/card';
 import {
-  ChartContainer
+    ChartContainer
 } from '@/components/ui/chart';
 import { TaskProgress } from '@/components/ui/task-progress';
 import { useProjectStore } from '@/store/projectStore';
@@ -13,20 +13,20 @@ import { useTaskStore } from '@/store/taskStore';
 import { addDays, format, isWithinInterval, startOfWeek, subDays } from 'date-fns';
 import { useMemo } from 'react';
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer, Tooltip,
-  XAxis,
-  YAxis
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Legend,
+    Line,
+    LineChart,
+    Pie,
+    PieChart,
+    ResponsiveContainer, Tooltip,
+    XAxis,
+    YAxis
 } from 'recharts';
 
 const AnalyticsDashboard = () => {
@@ -327,74 +327,74 @@ const AnalyticsDashboard = () => {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 xs:space-y-8 md:space-y-10">
       {/* Productivity Overview */}
       <div>
-        <div className="flex items-center gap-2 mb-6">
-          <h2 className="text-2xl font-bold">Productivity Overview</h2>
+        <div className="flex items-center gap-2 mb-4 xs:mb-5 md:mb-6">
+          <h2 className="text-lg xs:text-xl md:text-2xl font-bold">Productivity Overview</h2>
           <div className="h-px flex-1 bg-border"></div>
         </div>
         
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 xs:grid-cols-2 md:grid-cols-4 gap-2 xs:gap-3 md:gap-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Productivity Score</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Productivity Score</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{productivityScore}/100</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{productivityScore}/100</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 Based on completion rate and focus time
               </p>
             </CardContent>
           </Card>
           
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Focus Time</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Total Focus Time</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{formatMinutes(totalFocusTimeMinutes)}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{formatMinutes(totalFocusTimeMinutes)}</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 Across all tasks
               </p>
             </CardContent>
           </Card>
           
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avg. Focus per Task</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Avg. Focus per Task</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{formatMinutes(averageFocusTimePerTask)}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{formatMinutes(averageFocusTimePerTask)}</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 For tasks with focus sessions
               </p>
             </CardContent>
           </Card>
           
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avg. Completion Time</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Avg. Completion Time</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{averageCompletionTime} hours</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{averageCompletionTime} hours</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 From creation to completion
               </p>
             </CardContent>
           </Card>
         </div>
         
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 xs:gap-4 md:gap-6 mt-3 xs:mt-4 md:mt-6">
           <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Focus Time Trend</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg">Focus Time Trend</CardTitle>
+              <CardDescription className="text-xs xs:text-sm">
                 Daily minutes spent in focused work over the past week
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+              <div className="h-[250px] xs:h-[275px] md:h-[300px]">
                 <ChartContainer
                   config={chartConfig}
                   className="h-full w-full"
@@ -402,9 +402,10 @@ const AnalyticsDashboard = () => {
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={focusTimeByDay}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="name" />
+                      <XAxis dataKey="name" tick={{fontSize: 12}} />
                       <YAxis 
-                        label={{ value: 'Minutes', angle: -90, position: 'insideLeft' }}
+                        label={{ value: 'Minutes', angle: -90, position: 'insideLeft', style: {fontSize: 12} }}
+                        tick={{fontSize: 12}}
                       />
                       <Tooltip
                         content={({ active, payload }) => {
@@ -445,14 +446,14 @@ const AnalyticsDashboard = () => {
           </Card>
           
           <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Completion Trend</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg">Completion Trend</CardTitle>
+              <CardDescription className="text-xs xs:text-sm">
                 Daily completed tasks over the past week
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+              <div className="h-[250px] xs:h-[275px] md:h-[300px]">
                 <ChartContainer
                   config={chartConfig}
                   className="h-full w-full"
@@ -460,8 +461,8 @@ const AnalyticsDashboard = () => {
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={tasksCompletedByDay}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="name" />
-                      <YAxis allowDecimals={false} />
+                      <XAxis dataKey="name" tick={{fontSize: 12}} />
+                      <YAxis allowDecimals={false} tick={{fontSize: 12}} />
                       <Tooltip
                         content={({ active, payload }) => {
                           if (active && payload && payload.length) {
@@ -503,59 +504,59 @@ const AnalyticsDashboard = () => {
       
       {/* Task Analytics Section */}
       <div>
-        <div className="flex items-center gap-2 mb-6">
-          <h2 className="text-2xl font-bold">Task Analytics</h2>
+        <div className="flex items-center gap-2 mb-4 xs:mb-5 md:mb-6">
+          <h2 className="text-lg xs:text-xl md:text-2xl font-bold">Task Analytics</h2>
           <div className="h-px flex-1 bg-border"></div>
         </div>
         
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-2 xs:grid-cols-3 gap-2 xs:gap-3 md:gap-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Tasks</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Total Tasks</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalTasks}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{totalTasks}</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 All tasks in your workspace
               </p>
             </CardContent>
           </Card>
           
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Completion Rate</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{completionRate}%</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{completionRate}%</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 {completedTasks.length} out of {totalTasks} tasks completed
               </p>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">High Priority</CardTitle>
+          <Card className="col-span-2 xs:col-span-1">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">High Priority</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{highPriorityTasks}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{highPriorityTasks}</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 {totalTasks > 0 ? Math.round((highPriorityTasks / totalTasks) * 100) : 0}% of all tasks
               </p>
             </CardContent>
           </Card>
         </div>
       
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 xs:gap-4 md:gap-6 mt-3 xs:mt-4 md:mt-6">
           <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Task Status</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg">Task Status</CardTitle>
+              <CardDescription className="text-xs xs:text-sm">
                 Distribution of tasks by current status
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+              <div className="h-[250px] xs:h-[275px] md:h-[300px]">
                 {totalTasks > 0 ? (
                   <ChartContainer
                     config={chartConfig}
@@ -567,8 +568,8 @@ const AnalyticsDashboard = () => {
                           data={statusDistribution}
                           cx="50%"
                           cy="50%"
-                          innerRadius={60}
-                          outerRadius={100}
+                          innerRadius={45}
+                          outerRadius={80}
                           paddingAngle={2}
                           dataKey="value"
                           labelLine={false}
@@ -587,8 +588,8 @@ const AnalyticsDashboard = () => {
                               return (
                                 <div className="rounded-lg border bg-background p-2 shadow-md">
                                   <div className="grid grid-cols-2 gap-2">
-                                    <div className="font-medium">{payload[0].name}</div>
-                                    <div className="text-right font-mono text-sm">
+                                    <div className="font-medium text-xs xs:text-sm">{payload[0].name}</div>
+                                    <div className="text-right font-mono text-xs xs:text-sm">
                                       {payload[0].value} tasks
                                     </div>
                                   </div>
@@ -598,13 +599,13 @@ const AnalyticsDashboard = () => {
                             return null;
                           }}
                         />
-                        <Legend />
+                        <Legend iconSize={8} fontSize={12} />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <p className="text-muted-foreground">
+                    <p className="text-xs xs:text-sm text-muted-foreground">
                       No tasks available to display
                     </p>
                   </div>
@@ -614,14 +615,14 @@ const AnalyticsDashboard = () => {
           </Card>
           
           <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Task Priority</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg">Task Priority</CardTitle>
+              <CardDescription className="text-xs xs:text-sm">
                 Distribution of tasks by priority level
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+              <div className="h-[250px] xs:h-[275px] md:h-[300px]">
                 {totalTasks > 0 ? (
                   <ChartContainer
                     config={chartConfig}
@@ -633,8 +634,8 @@ const AnalyticsDashboard = () => {
                           data={priorityDistribution}
                           cx="50%"
                           cy="50%"
-                          innerRadius={60}
-                          outerRadius={100}
+                          innerRadius={45}
+                          outerRadius={80}
                           paddingAngle={2}
                           dataKey="value"
                           labelLine={false}
@@ -653,8 +654,8 @@ const AnalyticsDashboard = () => {
                               return (
                                 <div className="rounded-lg border bg-background p-2 shadow-md">
                                   <div className="grid grid-cols-2 gap-2">
-                                    <div className="font-medium">{payload[0].name}</div>
-                                    <div className="text-right font-mono text-sm">
+                                    <div className="font-medium text-xs xs:text-sm">{payload[0].name}</div>
+                                    <div className="text-right font-mono text-xs xs:text-sm">
                                       {payload[0].value} tasks
                                     </div>
                                   </div>
@@ -664,13 +665,13 @@ const AnalyticsDashboard = () => {
                             return null;
                           }}
                         />
-                        <Legend />
+                        <Legend iconSize={8} fontSize={12} />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <p className="text-muted-foreground">
+                    <p className="text-xs xs:text-sm text-muted-foreground">
                       No tasks available to display
                     </p>
                   </div>
@@ -680,15 +681,15 @@ const AnalyticsDashboard = () => {
           </Card>
         </div>
         
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Weekly Activity</CardTitle>
-            <CardDescription>
+        <Card className="mt-3 xs:mt-4 md:mt-6">
+          <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+            <CardTitle className="text-sm xs:text-base md:text-lg">Weekly Activity</CardTitle>
+            <CardDescription className="text-xs xs:text-sm">
               Tasks created and completed over the past week
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="h-[300px]">
+          <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+            <div className="h-[250px] xs:h-[275px] md:h-[300px]">
               <ChartContainer
                 config={chartConfig}
                 className="h-full w-full"
@@ -696,15 +697,15 @@ const AnalyticsDashboard = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={weeklyData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" />
-                    <YAxis allowDecimals={false} />
+                    <XAxis dataKey="name" tick={{fontSize: 12}} />
+                    <YAxis allowDecimals={false} tick={{fontSize: 12}} />
                     <Tooltip
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                           return (
                             <div className="rounded-lg border bg-background p-2 shadow-md">
                               <div className="grid gap-2">
-                                <div className="font-medium">{payload[0].payload.name}</div>
+                                <div className="font-medium text-xs xs:text-sm">{payload[0].payload.name}</div>
                                 {payload.map((entry) => (
                                   <div key={entry.name} className="flex justify-between gap-2">
                                     <div className="flex items-center gap-1">
@@ -712,9 +713,9 @@ const AnalyticsDashboard = () => {
                                         className="h-2 w-2 rounded-full"
                                         style={{ backgroundColor: entry.color }}
                                       />
-                                      <span>{entry.name}</span>
+                                      <span className="text-xs xs:text-sm">{entry.name}</span>
                                     </div>
-                                    <div className="font-mono">{entry.value}</div>
+                                    <div className="font-mono text-xs xs:text-sm">{entry.value}</div>
                                   </div>
                                 ))}
                               </div>
@@ -724,7 +725,7 @@ const AnalyticsDashboard = () => {
                         return null;
                       }}
                     />
-                    <Legend />
+                    <Legend iconSize={8} fontSize={12} />
                     <Bar dataKey="created" fill={chartConfig.created.color} />
                     <Bar dataKey="completed" fill={chartConfig.completed.color} />
                   </BarChart>
@@ -737,59 +738,59 @@ const AnalyticsDashboard = () => {
       
       {/* Project Analytics Section */}
       <div>
-        <div className="flex items-center gap-2 mb-6">
-          <h2 className="text-2xl font-bold">Project Analytics</h2>
+        <div className="flex items-center gap-2 mb-4 xs:mb-5 md:mb-6">
+          <h2 className="text-lg xs:text-xl md:text-2xl font-bold">Project Analytics</h2>
           <div className="h-px flex-1 bg-border"></div>
         </div>
         
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-2 xs:grid-cols-3 gap-2 xs:gap-3 md:gap-4">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Projects</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Total Projects</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{totalProjects}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{totalProjects}</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 All projects in your workspace
               </p>
             </CardContent>
           </Card>
           
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Project Completion</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">Project Completion</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{projectCompletionRate}%</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{projectCompletionRate}%</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 {completedProjects} out of {totalProjects} projects completed
               </p>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">In Progress</CardTitle>
+          <Card className="col-span-2 xs:col-span-1">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-2 xs:p-3 md:p-4 md:pb-2">
+              <CardTitle className="text-xs xs:text-sm font-medium">In Progress</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{projectStatusDistribution[0].value}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="p-2 xs:p-3 md:p-4 pt-0">
+              <div className="text-base xs:text-xl md:text-2xl font-bold">{projectStatusDistribution[0].value}</div>
+              <p className="text-[10px] xs:text-xs text-muted-foreground">
                 {totalProjects > 0 ? Math.round((projectStatusDistribution[0].value / totalProjects) * 100) : 0}% of all projects
               </p>
             </CardContent>
           </Card>
         </div>
         
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 xs:gap-4 md:gap-6 mt-3 xs:mt-4 md:mt-6">
           <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Project Status</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg">Project Status</CardTitle>
+              <CardDescription className="text-xs xs:text-sm">
                 Distribution of projects by current status
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+              <div className="h-[250px] xs:h-[275px] md:h-[300px]">
                 {totalProjects > 0 ? (
                   <ChartContainer
                     config={chartConfig}
@@ -801,8 +802,8 @@ const AnalyticsDashboard = () => {
                           data={projectStatusDistribution}
                           cx="50%"
                           cy="50%"
-                          innerRadius={60}
-                          outerRadius={100}
+                          innerRadius={45}
+                          outerRadius={80}
                           paddingAngle={2}
                           dataKey="value"
                           labelLine={false}
@@ -821,8 +822,8 @@ const AnalyticsDashboard = () => {
                               return (
                                 <div className="rounded-lg border bg-background p-2 shadow-md">
                                   <div className="grid grid-cols-2 gap-2">
-                                    <div className="font-medium">{payload[0].name}</div>
-                                    <div className="text-right font-mono text-sm">
+                                    <div className="font-medium text-xs xs:text-sm">{payload[0].name}</div>
+                                    <div className="text-right font-mono text-xs xs:text-sm">
                                       {payload[0].value} projects
                                     </div>
                                   </div>
@@ -832,13 +833,13 @@ const AnalyticsDashboard = () => {
                             return null;
                           }}
                         />
-                        <Legend />
+                        <Legend iconSize={8} fontSize={12} />
                       </PieChart>
                     </ResponsiveContainer>
                   </ChartContainer>
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <p className="text-muted-foreground">
+                    <p className="text-xs xs:text-sm text-muted-foreground">
                       No projects available to display
                     </p>
                   </div>
@@ -848,29 +849,29 @@ const AnalyticsDashboard = () => {
           </Card>
           
           <Card className="col-span-1">
-            <CardHeader>
-              <CardTitle>Project Completion Overview</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg">Project Completion Overview</CardTitle>
+              <CardDescription className="text-xs xs:text-sm">
                 Overall progress across all projects
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-8">
-                <div className="flex flex-col items-center justify-center p-4">
-                  <div className="text-4xl font-bold">{projectCompletionRate}%</div>
-                  <div className="text-sm text-muted-foreground mt-1">Overall Completion</div>
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
+              <div className="space-y-4 xs:space-y-6 md:space-y-8">
+                <div className="flex flex-col items-center justify-center p-2 xs:p-3 md:p-4">
+                  <div className="text-2xl xs:text-3xl md:text-4xl font-bold">{projectCompletionRate}%</div>
+                  <div className="text-xs xs:text-sm text-muted-foreground mt-0.5 xs:mt-1">Overall Completion</div>
                 </div>
                 
-                <div className="space-y-4">
+                <div className="space-y-2 xs:space-y-3 md:space-y-4">
                   {projects.length > 0 ? (
                     <div>
                       {projects.map((project) => (
-                        <div key={project.id} className="mb-3">
-                          <div className="flex justify-between items-center mb-1">
-                            <span className="text-sm font-medium truncate max-w-[300px]">
+                        <div key={project.id} className="mb-2 xs:mb-3">
+                          <div className="flex justify-between items-center mb-0.5 xs:mb-1">
+                            <span className="text-xs xs:text-sm font-medium truncate max-w-[200px] xs:max-w-[250px] md:max-w-[300px]">
                               {project.name}
                             </span>
-                            <span className="text-sm font-mono">{project.completion}%</span>
+                            <span className="text-xs xs:text-sm font-mono">{project.completion}%</span>
                           </div>
                           <TaskProgress 
                             status={project.completion >= 100 ? 'completed' : project.completion > 0 ? 'in-progress' : 'todo'} 
@@ -879,8 +880,8 @@ const AnalyticsDashboard = () => {
                       ))}
                     </div>
                   ) : (
-                    <div className="flex items-center justify-center py-6">
-                      <p className="text-muted-foreground">
+                    <div className="flex items-center justify-center py-4 xs:py-5 md:py-6">
+                      <p className="text-xs xs:text-sm text-muted-foreground">
                         No projects available to display
                       </p>
                     </div>

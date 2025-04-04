@@ -199,21 +199,21 @@ const TasksToday = () => {
   
   return (
     <PageTransition>
-      <div className="page-container py-6">
-        <div className="flex flex-col gap-4 md:gap-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Due Today</h1>
-              <p className="text-muted-foreground text-sm md:text-base">
+      <div className="page-container py-4 px-2 xs:px-3 md:py-6 md:px-6">
+        <div className="flex flex-col gap-3 md:gap-6">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-0">
+            <div className="space-y-1 md:space-y-2">
+              <h1 className="text-lg xs:text-xl md:text-2xl font-bold tracking-tight">Due Today</h1>
+              <p className="text-muted-foreground text-xs md:text-sm">
                 Tasks that require your attention today.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap xs:flex-nowrap items-center gap-2">
               {/* Filter dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-8 gap-1.5">
-                    <Filter size={16} />
+                  <Button variant="outline" size="sm" className="h-7 xs:h-8 gap-1 text-xs flex-1 xs:flex-initial">
+                    <Filter size={14} />
                     <span>Filter</span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -299,8 +299,8 @@ const TasksToday = () => {
               {/* Sort dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-8 gap-1.5">
-                    <SortAsc size={16} className={cn(
+                  <Button variant="outline" size="sm" className="h-7 xs:h-8 gap-1 text-xs flex-1 xs:flex-initial">
+                    <SortAsc size={14} className={cn(
                       "transition-transform",
                       sortDirection === 'desc' && "rotate-180"
                     )} />
@@ -389,9 +389,9 @@ const TasksToday = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
               
-              <Button onClick={() => setIsFormOpen(true)} size="sm" className="gap-1">
-                <Plus size={16} />
-                Add Task
+              <Button onClick={() => setIsFormOpen(true)} size="sm" className="gap-1 h-7 xs:h-8 text-xs flex-1 xs:flex-initial">
+                <Plus size={14} />
+                <span>Add Task</span>
               </Button>
             </div>
           </div>
@@ -405,25 +405,25 @@ const TasksToday = () => {
               onDragOver={handleDragOver}
             >
               {/* Status headers for dropping */}
-              <div className="grid grid-cols-3 gap-2 mb-4 text-sm font-medium">
-                <Droppable id="todo" type="list" className="rounded-md p-2 border border-dashed border-border/50 text-center">
-                  <div className="flex items-center justify-center h-8">
+              <div className="grid grid-cols-3 gap-1 xs:gap-2 mb-3 xs:mb-4 text-xs xs:text-sm font-medium">
+                <Droppable id="todo" type="list" className="rounded-md p-1 xs:p-2 border border-dashed border-border/50 text-center">
+                  <div className="flex items-center justify-center h-6 xs:h-8">
                     To Do
                   </div>
                 </Droppable>
-                <Droppable id="in-progress" type="list" className="rounded-md p-2 border border-dashed border-border/50 text-center">
-                  <div className="flex items-center justify-center h-8">
+                <Droppable id="in-progress" type="list" className="rounded-md p-1 xs:p-2 border border-dashed border-border/50 text-center">
+                  <div className="flex items-center justify-center h-6 xs:h-8">
                     In Progress
                   </div>
                 </Droppable>
-                <Droppable id="completed" type="list" className="rounded-md p-2 border border-dashed border-border/50 text-center">
-                  <div className="flex items-center justify-center h-8">
+                <Droppable id="completed" type="list" className="rounded-md p-1 xs:p-2 border border-dashed border-border/50 text-center">
+                  <div className="flex items-center justify-center h-6 xs:h-8">
                     Completed
                   </div>
                 </Droppable>
               </div>
               
-              <div className="space-y-3">
+              <div className="space-y-1.5 xs:space-y-3">
                 <SortableContext
                   items={tasksToday.map(task => task.id)}
                   strategy={verticalListSortingStrategy}
@@ -443,22 +443,22 @@ const TasksToday = () => {
               </DragOverlay>
               
               {sortOption !== 'position' && (
-                <div className="text-xs text-muted-foreground mt-2">
+                <div className="text-[10px] xs:text-xs text-muted-foreground mt-2">
                   Switch to "Custom Order" sort mode to enable drag and drop reordering
                 </div>
               )}
             </DndContext>
           ) : (
-            <div className="text-center p-8 border border-dashed rounded-lg">
-              <h3 className="font-medium text-lg mb-2">No tasks due today</h3>
-              <p className="text-muted-foreground">You're all caught up! Nothing urgent for today.</p>
+            <div className="text-center p-4 xs:p-8 border border-dashed rounded-lg">
+              <h3 className="font-medium text-base xs:text-lg mb-1 xs:mb-2">No tasks due today</h3>
+              <p className="text-xs xs:text-sm text-muted-foreground">You're all caught up! Nothing urgent for today.</p>
             </div>
           )}
         </div>
       </div>
       
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-4 xs:p-6">
           <DialogHeader>
             <DialogTitle>Create a new task</DialogTitle>
           </DialogHeader>
@@ -472,6 +472,7 @@ const TasksToday = () => {
               dueDate: new Date()
             }} 
             onComplete={handleTaskComplete}
+            onCancel={() => setIsFormOpen(false)}
           />
         </DialogContent>
       </Dialog>

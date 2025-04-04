@@ -133,7 +133,7 @@
   }
   
   .page-container {
-    @apply max-w-[1920px] w-full mx-auto px-4 sm:px-6 md:px-8;
+    @apply max-w-[1920px] w-full mx-auto px-4 py-4;
   }
 
   /* Custom utility classes */

@@ -195,11 +195,11 @@ const Tasks = () => {
 
   return (
     <PageTransition>
-      <div className="page-container py-6">
-        <div className="flex flex-col gap-4 md:gap-6">
-          <div className="flex items-center justify-between">
+      <div className="page-container py-4 px-2 xs:px-3 md:py-6 md:px-6">
+        <div className="flex flex-col gap-3 md:gap-6">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-0">
             <div>
-              <h1 className="text-xl font-semibold tracking-tight">Tasks</h1>
+              <h1 className="text-lg xs:text-xl font-semibold tracking-tight">Tasks</h1>
               <p className="text-muted-foreground/70 text-xs">
                 Manage your tasks efficiently
               </p>
@@ -210,39 +210,39 @@ const Tasks = () => {
                 variant={currentView === 'list' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handleViewChange('list')}
-                className="px-2 h-7"
+                className="px-2 h-7 flex-1 xs:flex-initial"
               >
                 <List size={15} />
-                <span className="ml-1 sm:inline hidden text-xs">List</span>
+                <span className="ml-1 xs:inline text-xs">List</span>
               </Button>
               <Button
                 variant={currentView === 'board' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handleViewChange('board')}
-                className="px-2 h-7"
+                className="px-2 h-7 flex-1 xs:flex-initial"
               >
                 <LayoutGrid size={15} />
-                <span className="ml-1 sm:inline hidden text-xs">Board</span>
+                <span className="ml-1 xs:inline text-xs">Board</span>
               </Button>
             </div>
           </div>
           
           {/* Batch Actions Bar */}
           {selectedTasks.length > 0 && (
-            <div className="bg-card border border-border rounded-lg p-2 flex items-center justify-between">
+            <div className="bg-card border border-border rounded-lg p-2 flex flex-col xs:flex-row xs:items-center justify-between gap-2 xs:gap-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{selectedTasks.length} task{selectedTasks.length > 1 ? 's' : ''} selected</span>
-                <Button variant="ghost" size="sm" onClick={clearSelections} className="h-8">
+                <span className="text-xs xs:text-sm font-medium">{selectedTasks.length} task{selectedTasks.length > 1 ? 's' : ''} selected</span>
+                <Button variant="ghost" size="sm" onClick={clearSelections} className="h-7 xs:h-8 text-xs">
                   <X size={14} className="mr-1" />
                   Clear
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={handleBatchComplete} className="h-8">
+                <Button variant="outline" size="sm" onClick={handleBatchComplete} className="h-7 xs:h-8 text-xs">
                   <CheckCircle size={14} className="mr-1" />
                   Mark Complete
                 </Button>
-                <Button variant="outline" size="sm" onClick={handleBatchDelete} className="h-8 text-destructive hover:text-destructive">
+                <Button variant="outline" size="sm" onClick={handleBatchDelete} className="h-7 xs:h-8 text-xs text-destructive hover:text-destructive">
                   <Trash size={14} className="mr-1" />
                   Delete
                 </Button>
@@ -253,11 +253,11 @@ const Tasks = () => {
           {currentView === 'list' ? (
             // List View
             <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full">
-              <TabsList className="mb-4">
-                <TabsTrigger value="all">All Tasks</TabsTrigger>
-                <TabsTrigger value="todo">To Do</TabsTrigger>
-                <TabsTrigger value="in-progress">In Progress</TabsTrigger>
-                <TabsTrigger value="completed">Completed</TabsTrigger>
+              <TabsList className="mb-4 w-full flex">
+                <TabsTrigger value="all" className="flex-1 text-xs xs:text-sm">All Tasks</TabsTrigger>
+                <TabsTrigger value="todo" className="flex-1 text-xs xs:text-sm">To Do</TabsTrigger>
+                <TabsTrigger value="in-progress" className="flex-1 text-xs xs:text-sm">In Progress</TabsTrigger>
+                <TabsTrigger value="completed" className="flex-1 text-xs xs:text-sm">Completed</TabsTrigger>
               </TabsList>
               
               <TabsContent value="all">
@@ -301,26 +301,26 @@ const Tasks = () => {
               onDragOver={handleDragOver}
               modifiers={[restrictToWindowEdges]}
             >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
                 <Droppable id="todo" type="container">
                   <div className="bg-background rounded-lg border border-border/80 h-full flex flex-col">
-                    <div className="p-3 border-b border-border/30">
+                    <div className="p-2 xs:p-3 border-b border-border/30">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-medium flex items-center gap-1.5">
+                          <h3 className="text-sm xs:text-base font-medium flex items-center gap-1.5">
                             <span className="h-2 w-2 bg-blue-500 rounded-full"></span>
                             To Do
                           </h3>
-                          <span className="text-xs text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded-full">
+                          <span className="text-[10px] xs:text-xs text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded-full">
                             {todoTasks.length}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="p-2 overflow-y-auto flex-1 space-y-2 min-h-[400px]">
+                    <div className="p-1 xs:p-2 overflow-y-auto flex-1 space-y-1.5 xs:space-y-2 min-h-[200px] md:min-h-[400px]">
                       {todoTasks.length === 0 ? (
-                        <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-border/40 bg-muted/5 mx-1 my-4">
-                          <p className="text-xs text-muted-foreground">No tasks</p>
+                        <div className="flex h-24 xs:h-32 items-center justify-center rounded-md border border-dashed border-border/40 bg-muted/5 mx-1 my-2 xs:my-4">
+                          <p className="text-[10px] xs:text-xs text-muted-foreground">No tasks</p>
                         </div>
                       ) : (
                         <SortableContext 
@@ -343,23 +343,23 @@ const Tasks = () => {
                 
                 <Droppable id="in-progress" type="container">
                   <div className="bg-background rounded-lg border border-border/80 h-full flex flex-col">
-                    <div className="p-3 border-b border-border/30">
+                    <div className="p-2 xs:p-3 border-b border-border/30">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-medium flex items-center gap-1.5">
+                          <h3 className="text-sm xs:text-base font-medium flex items-center gap-1.5">
                             <span className="h-2 w-2 bg-amber-500 rounded-full"></span>
                             In Progress
                           </h3>
-                          <span className="text-xs text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded-full">
+                          <span className="text-[10px] xs:text-xs text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded-full">
                             {inProgressTasks.length}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="p-2 overflow-y-auto flex-1 space-y-2 min-h-[400px]">
+                    <div className="p-1 xs:p-2 overflow-y-auto flex-1 space-y-1.5 xs:space-y-2 min-h-[200px] md:min-h-[400px]">
                       {inProgressTasks.length === 0 ? (
-                        <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-border/40 bg-muted/5 mx-1 my-4">
-                          <p className="text-xs text-muted-foreground">No tasks</p>
+                        <div className="flex h-24 xs:h-32 items-center justify-center rounded-md border border-dashed border-border/40 bg-muted/5 mx-1 my-2 xs:my-4">
+                          <p className="text-[10px] xs:text-xs text-muted-foreground">No tasks</p>
                         </div>
                       ) : (
                         <SortableContext 
@@ -382,23 +382,23 @@ const Tasks = () => {
                 
                 <Droppable id="completed" type="container">
                   <div className="bg-background rounded-lg border border-border/80 h-full flex flex-col">
-                    <div className="p-3 border-b border-border/30">
+                    <div className="p-2 xs:p-3 border-b border-border/30">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-medium flex items-center gap-1.5">
+                          <h3 className="text-sm xs:text-base font-medium flex items-center gap-1.5">
                             <span className="h-2 w-2 bg-green-500 rounded-full"></span>
                             Completed
                           </h3>
-                          <span className="text-xs text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded-full">
+                          <span className="text-[10px] xs:text-xs text-muted-foreground bg-muted/70 px-1.5 py-0.5 rounded-full">
                             {completedTasks.length}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="p-2 overflow-y-auto flex-1 space-y-2 min-h-[400px]">
+                    <div className="p-1 xs:p-2 overflow-y-auto flex-1 space-y-1.5 xs:space-y-2 min-h-[200px] md:min-h-[400px]">
                       {completedTasks.length === 0 ? (
-                        <div className="flex h-32 items-center justify-center rounded-md border border-dashed border-border/40 bg-muted/5 mx-1 my-4">
-                          <p className="text-xs text-muted-foreground">No tasks</p>
+                        <div className="flex h-24 xs:h-32 items-center justify-center rounded-md border border-dashed border-border/40 bg-muted/5 mx-1 my-2 xs:my-4">
+                          <p className="text-[10px] xs:text-xs text-muted-foreground">No tasks</p>
                         </div>
                       ) : (
                         <SortableContext 
@@ -436,7 +436,7 @@ const Tasks = () => {
       <Dialog open={newTask} onOpenChange={(open) => {
         if (!open) handleCloseDialog();
       }}>
-        <DialogContent className="sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-4 xs:p-6">
           <DialogHeader>
             <DialogTitle>Create a new task</DialogTitle>
           </DialogHeader>
@@ -456,7 +456,7 @@ const Tasks = () => {
       
       {/* Confirmation dialog for batch deletion */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[95vw] p-4 xs:p-6">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Tasks</AlertDialogTitle>
             <AlertDialogDescription>
@@ -464,8 +464,8 @@ const Tasks = () => {
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="flex-col xs:flex-row gap-2 xs:gap-0">
+            <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={confirmBatchDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               Delete
             </AlertDialogAction>

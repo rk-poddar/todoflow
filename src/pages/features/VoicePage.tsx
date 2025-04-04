@@ -13,7 +13,7 @@ const VoicePage: React.FC = () => {
   });
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="page-container py-4 px-2 xs:px-3 md:py-6 md:px-6">
       <div className="flex flex-col gap-6">
         <div>
           <h2 className="text-2xl font-bold mb-4">Voice Assistant</h2>

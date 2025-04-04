@@ -218,13 +218,13 @@ const TaskList: React.FC<TaskListProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-medium">{title}</h2>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2">
+        <h2 className="text-lg font-medium line-clamp-1">{title}</h2>
+        <div className="flex items-center gap-2 flex-wrap xs:flex-nowrap">
           {/* Filter dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-8 gap-1">
+              <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
                 <Filter size={14} />
                 <span>Filter</span>
               </Button>
@@ -311,8 +311,8 @@ const TaskList: React.FC<TaskListProps> = ({
           {/* Sort dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-8 gap-1.5">
-                <SortAsc size={16} className={cn(
+              <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+                <SortAsc size={14} className={cn(
                   "transition-transform",
                   sortDirection === 'desc' && "rotate-180"
                 )} />
@@ -401,8 +401,8 @@ const TaskList: React.FC<TaskListProps> = ({
             </DropdownMenuContent>
           </DropdownMenu>
           
-          <Button size="sm" onClick={() => setIsFormOpen(true)} className="gap-1">
-            <Plus size={16} />
+          <Button size="sm" onClick={() => setIsFormOpen(true)} className="gap-1 h-8 text-xs whitespace-nowrap">
+            <Plus size={14} />
             Add Task
           </Button>
         </div>

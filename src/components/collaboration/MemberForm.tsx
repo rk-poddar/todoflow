@@ -1,19 +1,19 @@
 import { Button } from '@/components/ui/button';
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from '@/components/ui/select';
 import { TeamMember } from '@/store/memberStore';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -79,17 +79,21 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 xs:space-y-5 md:space-y-6">
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Full Name</FormLabel>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="John Doe" {...field} />
+                <Input 
+                  placeholder="John Doe" 
+                  {...field} 
+                  className="h-8 xs:h-9 text-xs md:text-sm"
+                />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
@@ -98,12 +102,17 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
           control={form.control}
           name="email"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Email</FormLabel>
               <FormControl>
-                <Input placeholder="john@example.com" type="email" {...field} />
+                <Input 
+                  placeholder="john@example.com" 
+                  type="email" 
+                  {...field} 
+                  className="h-8 xs:h-9 text-xs md:text-sm"
+                />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
@@ -112,27 +121,27 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
           control={form.control}
           name="role"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Role</FormLabel>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Role</FormLabel>
               <Select
                 onValueChange={field.onChange}
                 defaultValue={field.value}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-8 xs:h-9 text-xs md:text-sm">
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="Project Manager">Project Manager</SelectItem>
-                  <SelectItem value="Designer">Designer</SelectItem>
-                  <SelectItem value="Developer">Developer</SelectItem>
-                  <SelectItem value="Content Writer">Content Writer</SelectItem>
-                  <SelectItem value="Marketing Specialist">Marketing Specialist</SelectItem>
-                  <SelectItem value="QA Engineer">QA Engineer</SelectItem>
+                  <SelectItem value="Project Manager" className="text-xs md:text-sm">Project Manager</SelectItem>
+                  <SelectItem value="Designer" className="text-xs md:text-sm">Designer</SelectItem>
+                  <SelectItem value="Developer" className="text-xs md:text-sm">Developer</SelectItem>
+                  <SelectItem value="Content Writer" className="text-xs md:text-sm">Content Writer</SelectItem>
+                  <SelectItem value="Marketing Specialist" className="text-xs md:text-sm">Marketing Specialist</SelectItem>
+                  <SelectItem value="QA Engineer" className="text-xs md:text-sm">QA Engineer</SelectItem>
                 </SelectContent>
               </Select>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
@@ -141,12 +150,16 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
           control={form.control}
           name="avatar"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Avatar URL (Optional)</FormLabel>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">Avatar URL (Optional)</FormLabel>
               <FormControl>
-                <Input placeholder="https://example.com/avatar.jpg" {...field} />
+                <Input 
+                  placeholder="https://example.com/avatar.jpg" 
+                  {...field} 
+                  className="h-8 xs:h-9 text-xs md:text-sm"
+                />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
@@ -155,9 +168,9 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
           control={form.control}
           name="initials"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                Initials <span className="text-xs text-muted-foreground">(Optional)</span>
+            <FormItem className="space-y-1 xs:space-y-2">
+              <FormLabel className="text-xs md:text-sm">
+                Initials <span className="text-[10px] xs:text-xs text-muted-foreground">(Optional)</span>
               </FormLabel>
               <FormControl>
                 <Input 
@@ -165,18 +178,27 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
                   maxLength={3} 
                   {...field} 
                   onChange={(e) => field.onChange(e.target.value.toUpperCase())}
+                  className="h-8 xs:h-9 text-xs md:text-sm"
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-[10px] xs:text-xs" />
             </FormItem>
           )}
         />
         
-        <div className="flex justify-between gap-2 pt-4">
-          <Button variant="outline" type="button" onClick={onCancel}>
+        <div className="flex justify-between gap-2 pt-2 xs:pt-3 md:pt-4">
+          <Button 
+            variant="outline" 
+            type="button" 
+            onClick={onCancel}
+            className="h-7 xs:h-8 text-xs xs:text-sm"
+          >
             Cancel
           </Button>
-          <Button type="submit">
+          <Button 
+            type="submit"
+            className="h-7 xs:h-8 text-xs xs:text-sm"
+          >
             {isEditMode ? 'Update Member' : 'Add Member'}
           </Button>
         </div>

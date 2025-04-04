@@ -3,33 +3,33 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskProgress } from '@/components/ui/task-progress';
@@ -70,18 +70,18 @@ const DraggableTaskItem = ({ task, onEdit, onDelete, onComplete }) => {
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
       className={cn(
-        'rounded-md border p-3 cursor-grab overflow-hidden',
+        'rounded-md border p-2 xs:p-3 cursor-grab overflow-hidden',
         isDragging && 'opacity-40',
         task.status === 'completed' && 'opacity-60'
       )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5 xs:gap-2">
         {/* Header row with status badge */}
-        <div className="flex justify-between items-start gap-2 w-full">
+        <div className="flex justify-between items-start gap-1 xs:gap-2 w-full">
           <div className="flex-1 min-w-0"> {/* min-width ensures text truncation works */}
-            <h3 className="font-medium leading-tight mb-1 flex items-center gap-1 text-sm">
+            <h3 className="font-medium leading-tight mb-0.5 xs:mb-1 flex items-center gap-1 text-xs xs:text-sm">
               {task.status === 'completed' && (
-                <CheckCircle className="h-3.5 w-3.5 flex-shrink-0 text-green-500" />
+                <CheckCircle className="h-3 w-3 xs:h-3.5 xs:w-3.5 flex-shrink-0 text-green-500" />
               )}
               <span 
                 className={cn(
@@ -96,7 +96,7 @@ const DraggableTaskItem = ({ task, onEdit, onDelete, onComplete }) => {
           <Badge
             variant="outline" 
             className={cn(
-              "text-xs px-1.5 py-0 h-5 whitespace-nowrap flex-shrink-0",
+              "text-[10px] xs:text-xs px-1 xs:px-1.5 py-0 h-4 xs:h-5 whitespace-nowrap flex-shrink-0",
               statusColorClass
             )}
           >
@@ -106,13 +106,13 @@ const DraggableTaskItem = ({ task, onEdit, onDelete, onComplete }) => {
         
         {/* Task description */}
         {task.description && (
-          <p className="text-xs text-muted-foreground line-clamp-2 mt-0">
+          <p className="text-[10px] xs:text-xs text-muted-foreground line-clamp-2 mt-0">
             {task.description}
           </p>
         )}
         
         {/* Progress indicator */}
-        <TaskProgress status={task.status} className="mt-2" />
+        <TaskProgress status={task.status} className="mt-1 xs:mt-2" />
         
         {/* Tags and actions row */}
         <div className="flex items-center justify-between mt-1">
@@ -123,7 +123,7 @@ const DraggableTaskItem = ({ task, onEdit, onDelete, onComplete }) => {
                 {task.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-1.5 py-0.5 rounded-full bg-secondary text-xs truncate max-w-[100px]"
+                    className="px-1 xs:px-1.5 py-0 xs:py-0.5 rounded-full bg-secondary text-[10px] xs:text-xs truncate max-w-[80px] xs:max-w-[100px]"
                   >
                     {tag}
                   </span>
@@ -133,11 +133,11 @@ const DraggableTaskItem = ({ task, onEdit, onDelete, onComplete }) => {
           </div>
           
           {/* Priority badge and menu */}
-          <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+          <div className="flex items-center gap-1 ml-1 xs:ml-2 flex-shrink-0">
             <Badge
               variant="outline" 
               className={cn(
-                "text-xs h-5 px-1.5 py-0",
+                "text-[10px] xs:text-xs h-4 xs:h-5 px-1 xs:px-1.5 py-0",
                 task.priority === 'high'
                   ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border-red-200 dark:border-red-800/30'
                   : task.priority === 'medium'
@@ -149,24 +149,24 @@ const DraggableTaskItem = ({ task, onEdit, onDelete, onComplete }) => {
             </Badge>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-6 w-6 ml-1">
-                  <MoreHorizontal className="h-3.5 w-3.5" />
+                <Button variant="ghost" size="icon" className="h-5 w-5 xs:h-6 xs:w-6 ml-0.5 xs:ml-1">
+                  <MoreHorizontal className="h-3 w-3 xs:h-3.5 xs:w-3.5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onComplete(task.id)}>
+              <DropdownMenuContent align="end" className="min-w-[160px]">
+                <DropdownMenuItem onClick={() => onComplete(task.id)} className="text-xs xs:text-sm py-1.5">
                   Mark as {task.status === 'completed' ? 'incomplete' : 'complete'}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onEdit(task)}>
-                  <Edit className="h-4 w-4 mr-2" />
+                <DropdownMenuItem onClick={() => onEdit(task)} className="text-xs xs:text-sm py-1.5">
+                  <Edit className="h-3.5 w-3.5 xs:h-4 xs:w-4 mr-1.5 xs:mr-2" />
                   Edit
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
-                  className="text-red-600"
+                  className="text-red-600 text-xs xs:text-sm py-1.5"
                   onClick={() => onDelete(task.id)}
                 >
-                  <Trash className="h-4 w-4 mr-2" />
+                  <Trash className="h-3.5 w-3.5 xs:h-4 xs:w-4 mr-1.5 xs:mr-2" />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -245,25 +245,25 @@ const MonthViewCalendar = ({
   
   return (
     <div className="h-full">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="font-semibold text-lg">
+      <div className="flex justify-between items-center mb-2 xs:mb-4">
+        <h2 className="font-semibold text-sm xs:text-base md:text-lg">
           {format(currentMonth, 'MMMM yyyy')}
         </h2>
         <div className="flex gap-1">
-          <Button size="icon" variant="outline" onClick={prevMonth}>
-            <ChevronLeft className="h-4 w-4" />
+          <Button size="icon" variant="outline" onClick={prevMonth} className="h-7 w-7 xs:h-8 xs:w-8">
+            <ChevronLeft className="h-3 w-3 xs:h-4 xs:w-4" />
           </Button>
-          <Button size="icon" variant="outline" onClick={nextMonth}>
-            <ChevronRight className="h-4 w-4" />
+          <Button size="icon" variant="outline" onClick={nextMonth} className="h-7 w-7 xs:h-8 xs:w-8">
+            <ChevronRight className="h-3 w-3 xs:h-4 xs:w-4" />
           </Button>
         </div>
       </div>
       
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-1 xs:gap-1.5 md:gap-2">
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
           <div 
             key={day} 
-            className="text-center text-sm font-medium text-muted-foreground p-2"
+            className="text-center text-[10px] xs:text-xs md:text-sm font-medium text-muted-foreground p-1 xs:p-1.5 md:p-2"
           >
             {day}
           </div>
@@ -281,7 +281,7 @@ const MonthViewCalendar = ({
                 <DateDropZone key={dayIndex} date={day}>
                   <div
                     className={cn(
-                      'p-2 min-h-[80px] cursor-pointer border rounded-md transition-colors relative group',
+                      'p-1 xs:p-1.5 md:p-2 min-h-[50px] xs:min-h-[65px] md:min-h-[80px] cursor-pointer border rounded-md transition-colors relative group',
                       !isCurrentMonth && 'opacity-30',
                       isSelected && 'border-primary bg-primary/5',
                       today && 'border-primary',
@@ -292,7 +292,7 @@ const MonthViewCalendar = ({
                     <div className="flex justify-between items-center">
                       <span 
                         className={cn(
-                          'text-sm',
+                          'text-[10px] xs:text-xs md:text-sm',
                           isCurrentMonth ? 'font-medium' : 'text-muted-foreground',
                           today && 'text-primary font-bold'
                         )}
@@ -302,15 +302,15 @@ const MonthViewCalendar = ({
                       {hasTasks && (
                         <Badge 
                           variant="outline"
-                          className="h-5 px-1 text-xs bg-primary/10"
+                          className="h-4 xs:h-5 px-1 text-[8px] xs:text-xs bg-primary/10"
                         >
                           •
                         </Badge>
                       )}
                     </div>
                     {isCurrentMonth && hasTasks && (
-                      <div className="mt-1">
-                        <div className="w-full h-1 bg-primary/30 rounded-full" />
+                      <div className="mt-0.5 xs:mt-1">
+                        <div className="w-full h-0.5 xs:h-1 bg-primary/30 rounded-full" />
                       </div>
                     )}
                     
@@ -319,14 +319,14 @@ const MonthViewCalendar = ({
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-6 w-6 absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="h-5 w-5 xs:h-6 xs:w-6 absolute bottom-0.5 xs:bottom-1 right-0.5 xs:right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedDate(day);
                           onAddTask();
                         }}
                       >
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-2.5 w-2.5 xs:h-3 xs:w-3" />
                       </Button>
                     )}
                   </div>
@@ -529,18 +529,18 @@ const TaskCalendar = () => {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3 xs:gap-4">
+        <div className="flex flex-col sm:flex-row gap-2 xs:gap-3 items-start sm:items-center justify-between">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <Tabs 
               value={viewMode} 
               onValueChange={(value) => setViewMode(value as 'day' | 'week' | 'month')}
-              className="mr-4"
+              className="mr-2 xs:mr-3"
             >
-              <TabsList>
-                <TabsTrigger value="day">Day</TabsTrigger>
-                <TabsTrigger value="week">Week</TabsTrigger>
-                <TabsTrigger value="month">Month</TabsTrigger>
+              <TabsList className="h-8 w-full">
+                <TabsTrigger value="day" className="text-xs xs:text-sm h-6 xs:h-7">Day</TabsTrigger>
+                <TabsTrigger value="week" className="text-xs xs:text-sm h-6 xs:h-7">Week</TabsTrigger>
+                <TabsTrigger value="month" className="text-xs xs:text-sm h-6 xs:h-7">Month</TabsTrigger>
               </TabsList>
             </Tabs>
             
@@ -548,8 +548,9 @@ const TaskCalendar = () => {
               size="sm"
               variant="outline"
               onClick={handleAddTask}
+              className="h-7 xs:h-8 text-xs xs:text-sm px-2 xs:px-3"
             >
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2" />
               Add Task
             </Button>
           </div>
@@ -597,12 +598,12 @@ const TaskCalendar = () => {
           </div>
         </div>
       
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-6">
-          <div className="col-span-1 md:col-span-5">
+        <div className="grid grid-cols-1 lg:grid-cols-7 gap-3 xs:gap-4 md:gap-6">
+          <div className="col-span-1 lg:col-span-5">
             <Card className="h-full">
-              <CardHeader>
-                <CardTitle>Tasks Calendar</CardTitle>
-                <CardDescription>
+              <CardHeader className="p-3 xs:p-4 md:p-6 space-y-1 xs:space-y-2">
+                <CardTitle className="text-base xs:text-lg">Tasks Calendar</CardTitle>
+                <CardDescription className="text-xs xs:text-sm">
                   {viewMode === 'day' 
                     ? 'Daily task view'
                     : viewMode === 'week'
@@ -610,7 +611,7 @@ const TaskCalendar = () => {
                     : 'Monthly task overview'}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-2 xs:p-3 md:p-6 pt-0">
                 {viewMode === 'month' ? (
                   <MonthViewCalendar
                     selectedDate={selectedDate}
@@ -643,32 +644,32 @@ const TaskCalendar = () => {
                   </DateDropZone>
                 )}
               </CardContent>
-              <CardFooter className="flex justify-center">
+              <CardFooter className="flex justify-center p-3 xs:p-4 md:p-6 pt-0">
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={handleAddTask}
-                  className="mt-2"
+                  className="mt-1 xs:mt-2 h-7 xs:h-8 text-xs xs:text-sm"
                 >
-                  <CalendarPlus className="h-4 w-4 mr-2" />
+                  <CalendarPlus className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2" />
                   Add task on {selectedDate ? format(selectedDate, 'MMM d, yyyy') : 'selected date'}
                 </Button>
               </CardFooter>
             </Card>
           </div>
           
-          <div className="col-span-1 md:col-span-2">
+          <div className="col-span-1 lg:col-span-2">
             <Card className="h-full">
-              <CardHeader>
-                <div className="flex flex-col space-y-1.5">
-                  <CardTitle>
+              <CardHeader className="p-3 xs:p-4 md:p-6 space-y-1 xs:space-y-2">
+                <div className="flex flex-col space-y-1">
+                  <CardTitle className="text-base xs:text-lg">
                     {viewMode === 'day' 
                       ? (selectedDate ? format(selectedDate, 'MMMM d, yyyy') : 'Select a date')
                       : viewMode === 'week'
                       ? (selectedDate ? `Week of ${format(startOfWeek(selectedDate), 'MMM d')} - ${format(endOfWeek(selectedDate), 'MMM d')}` : 'Select a week')
                       : (selectedDate ? `${format(selectedDate, 'MMMM yyyy')}` : 'Select a month')}
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-xs xs:text-sm">
                     {filteredTasks.length === 0
                       ? 'No tasks scheduled'
                       : `${filteredTasks.length} task${
@@ -677,11 +678,11 @@ const TaskCalendar = () => {
                   </CardDescription>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-2 xs:p-3 md:p-6 pt-0">
                 <AnimatePresence>
                   {viewMode === 'day' ? (
                     filteredTasks.length > 0 ? (
-                      <div className="space-y-2">
+                      <div className="space-y-1.5 xs:space-y-2">
                         {filteredTasks.map((task) => (
                           <DraggableTaskItem
                             key={task.id}
@@ -693,38 +694,38 @@ const TaskCalendar = () => {
                         ))}
                       </div>
                     ) : selectedDate ? (
-                      <div className="flex h-[200px] items-center justify-center rounded-md border border-dashed">
+                      <div className="flex h-[150px] xs:h-[200px] items-center justify-center rounded-md border border-dashed">
                         <div className="text-center">
-                          <p className="text-sm text-muted-foreground mb-2">
+                          <p className="text-xs xs:text-sm text-muted-foreground mb-2">
                             No tasks for this date
                           </p>
-                          <Button size="sm" variant="outline" onClick={handleAddTask}>
-                            <Plus className="h-4 w-4 mr-2" />
+                          <Button size="sm" variant="outline" onClick={handleAddTask} className="h-7 xs:h-8 text-xs xs:text-sm">
+                            <Plus className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2" />
                             Add task
                           </Button>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex h-[200px] items-center justify-center rounded-md border border-dashed">
-                        <p className="text-sm text-muted-foreground">
+                      <div className="flex h-[150px] xs:h-[200px] items-center justify-center rounded-md border border-dashed">
+                        <p className="text-xs xs:text-sm text-muted-foreground">
                           Select a date to see tasks
                         </p>
                       </div>
                     )
                   ) : (
                     Object.keys(tasksByDate).length > 0 ? (
-                      <div className="space-y-4">
+                      <div className="space-y-3 xs:space-y-4">
                         {Object.entries(tasksByDate).map(([dateKey, dateTasks]) => (
                           <div key={dateKey}>
-                            <h3 className="text-sm font-medium mb-2">
+                            <h3 className="text-xs xs:text-sm font-medium mb-1.5 xs:mb-2">
                               {format(new Date(dateKey), 'EEEE, MMMM d')}
                               {isToday(new Date(dateKey)) && (
-                                <Badge variant="outline" className="ml-2">
+                                <Badge variant="outline" className="ml-1 xs:ml-2 text-[10px] xs:text-xs">
                                   Today
                                 </Badge>
                               )}
                             </h3>
-                            <div className="space-y-2">
+                            <div className="space-y-1.5 xs:space-y-2">
                               {dateTasks.map((task: Task) => (
                                 <DraggableTaskItem
                                   key={task.id}
@@ -739,13 +740,13 @@ const TaskCalendar = () => {
                         ))}
                       </div>
                     ) : (
-                      <div className="flex h-[200px] items-center justify-center rounded-md border border-dashed">
+                      <div className="flex h-[150px] xs:h-[200px] items-center justify-center rounded-md border border-dashed">
                         <div className="text-center">
-                          <p className="text-sm text-muted-foreground mb-2">
+                          <p className="text-xs xs:text-sm text-muted-foreground mb-1.5 xs:mb-2">
                             No tasks for this {viewMode}
                           </p>
-                          <Button size="sm" variant="outline" onClick={handleAddTask}>
-                            <Plus className="h-4 w-4 mr-2" />
+                          <Button size="sm" variant="outline" onClick={handleAddTask} className="h-7 xs:h-8 text-xs xs:text-sm">
+                            <Plus className="h-3 w-3 xs:h-4 xs:w-4 mr-1 xs:mr-2" />
                             Add task
                           </Button>
                         </div>
@@ -759,9 +760,9 @@ const TaskCalendar = () => {
         </div>
         
         <Dialog open={isFormOpen} onOpenChange={handleCloseForm}>
-          <DialogContent className="sm:max-w-[600px]">
-            <DialogHeader>
-              <DialogTitle>
+          <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-3 xs:p-4 md:p-6">
+            <DialogHeader className="space-y-1">
+              <DialogTitle className="text-base xs:text-lg">
                 {taskToEdit ? 'Edit task' : 'Create new task'}
               </DialogTitle>
             </DialogHeader>

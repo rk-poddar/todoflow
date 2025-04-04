@@ -5,10 +5,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/components/ui/use-toast';
 import { useUser } from '@clerk/clerk-react';
-import { Camera, Check, Copy, Edit, Github, Mail, MoreVertical, Phone, Plus, Shield, Trash2 } from 'lucide-react';
+import { Camera, Copy, Edit, Github, Mail, MoreVertical, Phone, Plus, Shield, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 interface ClerkError {
@@ -103,12 +102,49 @@ export function ProfileSettings() {
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: "Copied!",
-      description: "Text copied to clipboard",
-    });
+  const copyToClipboard = async (text: string) => {
+    try {
+      // Modern clipboard API
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: "Copied!",
+        description: "Text copied to clipboard",
+      });
+    } catch (err) {
+      // Fallback for older browsers and some mobile devices
+      try {
+        // Create temporary input element
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        
+        // Make it invisible
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        // Execute copy command
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        if (successful) {
+          toast({
+            title: "Copied!",
+            description: "Text copied to clipboard",
+          });
+        } else {
+          throw new Error('Copy failed');
+        }
+      } catch (fallbackErr) {
+        toast({
+          title: "Copy failed",
+          description: "Please select and copy manually",
+          variant: "destructive",
+        });
+      }
+    }
   };
 
   const handleAddEmail = async () => {
@@ -355,491 +391,440 @@ export function ProfileSettings() {
   };
 
   return (
-    <div className="space-y-6">
-      <input
-        type="file"
-        ref={fileInputRef}
-        className="hidden"
-        accept="image/*"
-        onChange={handleImageUpload}
-      />
-      
-      <Card className="group hover:shadow-md transition-shadow duration-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-primary" />
-            Profile details
-          </CardTitle>
+    <div className="xs:gap-4 md:gap-6 md:grid-cols-2">
+      <Card className="md:col-span-2 group hover:shadow-md transition-shadow duration-200">
+        <CardHeader className="p-4 xs:p-5 md:p-6 pb-2 xs:pb-3">
+          <CardTitle className="text-base xs:text-lg md:text-xl">Profile Information</CardTitle>
+          <CardDescription className="text-xs xs:text-sm">
+            Update your profile information and manage your account
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex items-center gap-6">
-            <div className="relative group">
-              <Avatar className="h-24 w-24 ring-2 ring-primary/20 transition-all duration-200 group-hover:ring-primary/40">
-                <AvatarImage src={user?.imageUrl} />
-                <AvatarFallback className="text-lg">{user?.firstName?.[0]}{user?.lastName?.[0]}</AvatarFallback>
+        <CardContent className="p-4 xs:p-5 md:p-6 pt-2 xs:pt-3 space-y-3 xs:space-y-4 md:space-y-6">
+          <div className="flex flex-col xs:flex-row items-center gap-3 xs:gap-6 pb-3 xs:pb-4 md:pb-6 border-b">
+            <div className="relative">
+              <Avatar className="w-20 h-20 xs:w-24 xs:h-24 md:w-32 md:h-32 border-2 border-border">
+                <AvatarImage src={user?.imageUrl} alt={user?.username || "Avatar"} />
+                <AvatarFallback className="text-2xl xs:text-3xl md:text-4xl">
+                  {user?.firstName?.[0] || user?.username?.[0] || "U"}
+                </AvatarFallback>
               </Avatar>
-              <Button 
-                size="icon" 
-                variant="secondary" 
-                className="absolute -bottom-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                onClick={triggerImageUpload}
-                disabled={isUpdating}
-              >
-                {isUpdating ? (
-                  <span className="animate-spin">⌛</span>
-                ) : (
-                  <Camera className="w-4 h-4" />
-                )}
-              </Button>
+              <div className="absolute bottom-0 right-0">
+                <Button
+                  onClick={triggerImageUpload}
+                  disabled={isUpdating}
+                  size="icon"
+                  variant="secondary"
+                  className="h-7 w-7 xs:h-8 xs:w-8 rounded-full shadow"
+                >
+                  <Camera className="h-3 w-3 xs:h-4 xs:w-4" />
+                  <span className="sr-only">Upload new image</span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageUpload}
+                  />
+                </Button>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-semibold">{user?.fullName}</h2>
-              <p className="text-sm text-muted-foreground">Member since {new Date(user?.createdAt || '').toLocaleDateString()}</p>
+            <div className="space-y-1 xs:space-y-2 text-center xs:text-left">
+              <h2 className="text-lg xs:text-xl md:text-2xl font-bold">
+                {user?.firstName} {user?.lastName}
+              </h2>
+              <div className="flex flex-col xs:flex-row items-center gap-2">
+                <p className="text-xs xs:text-sm text-muted-foreground">
+                  @{user?.username || 'username'}
+                </p>
+                <Button
+                  onClick={() => setIsDialogOpen(true)}
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs xs:text-sm"
+                >
+                  <Edit className="w-3 h-3 mr-1" /> Edit
+                </Button>
+              </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      <Card className="group hover:shadow-md transition-shadow duration-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Edit className="w-5 h-5 text-primary" />
-            Username
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-medium">{user?.username}</p>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-6 w-6"
-                        onClick={() => copyToClipboard(user?.username || '')}
-                      >
-                        <Copy className="w-3 h-3" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Copy username</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-              <DialogTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Update username
-                </Button>
-              </DialogTrigger>
-            </div>
-            <DialogContent>
+            <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Update username</DialogTitle>
-                <DialogDescription>
-                  Enter a new username for your account.
-                </DialogDescription>
+                <DialogTitle className="text-base xs:text-lg md:text-xl">Edit Username</DialogTitle>
               </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
+              <div className="space-y-3 xs:space-y-4 py-3 xs:py-4">
+                <div className="space-y-1 xs:space-y-2">
+                  <Label htmlFor="username" className="text-sm xs:text-base">Username</Label>
                   <Input
                     id="username"
                     value={newUsername}
                     onChange={(e) => setNewUsername(e.target.value)}
+                    className="h-9 xs:h-10"
                   />
                 </div>
               </div>
               <DialogFooter>
                 <Button
                   onClick={handleUsernameUpdate}
-                  disabled={isUpdating || !newUsername}
+                  disabled={isUpdating || !newUsername || newUsername === user?.username}
+                  className="w-full xs:w-auto"
                 >
-                  {isUpdating ? (
-                    <span className="flex items-center gap-2">
-                      Updating...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <Check className="w-4 h-4" />
-                      Update
-                    </span>
-                  )}
+                  {isUpdating ? "Updating..." : "Update username"}
                 </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </CardContent>
-      </Card>
 
-      <Card className="group hover:shadow-md transition-shadow duration-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Mail className="w-5 h-5 text-primary" />
-            Email addresses
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {user?.emailAddresses.map((email) => (
-            <div key={email.id} className="flex items-center justify-between group/email p-2 rounded-lg hover:bg-muted/50 transition-colors duration-200">
-              <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-muted-foreground" />
-                <span>{email.emailAddress}</span>
-                {email.id === user.primaryEmailAddressId && (
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    Primary
-                  </span>
-                )}
-                {!email.verification?.status && (
-                  <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-500">
-                    Unverified
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-8 w-8 opacity-0 group-hover/email:opacity-100 transition-opacity duration-200"
-                        onClick={() => copyToClipboard(email.emailAddress)}
-                      >
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Copy email</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                {email.id !== user.primaryEmailAddressId && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        disabled={isUpdating}
-                      >
-                        <MoreVertical className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleSetPrimaryEmail(email.id)}>
-                        Set as primary
-                      </DropdownMenuItem>
-                      {!email.verification?.status && (
-                        <DropdownMenuItem onClick={() => handleResendEmailVerification(email.id)}>
-                          Resend verification
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => handleDeleteEmail(email.id)}
-                      >
-                        Remove
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </div>
-            </div>
-          ))}
-          <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="w-full mt-4">
-                <Plus className="w-4 h-4 mr-2" />
-                Add email address
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add email address</DialogTitle>
-                <DialogDescription>
-                  Enter a new email address. A verification email will be sent.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email address</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                  />
+          <Card className="group hover:shadow-md transition-shadow duration-200">
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg flex items-center gap-2">
+                <Mail className="w-4 h-4 xs:w-5 xs:h-5 text-primary" />
+                Email addresses
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-1 xs:pt-2 space-y-2 xs:space-y-3 md:space-y-4">
+              {user?.emailAddresses.map((email) => (
+                <div key={email.id} className="flex items-center justify-between py-2">
+                  <div className="flex items-center gap-2 max-w-[80%]">
+                    <Mail className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <span className="text-sm truncate">{email.emailAddress}</span>
+                    {email.id === user.primaryEmailAddressId && (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                        Primary
+                      </span>
+                    )}
+                    {!email.verification?.status && (
+                      <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-500">
+                        Unverified
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-10 w-10 md:h-8 md:w-8 rounded-md"
+                      onClick={() => copyToClipboard(email.emailAddress)}
+                      aria-label={`Copy ${email.emailAddress}`}
+                    >
+                      <Copy className="w-5 h-5 md:w-4 md:h-4" />
+                    </Button>
+                    {email.id !== user.primaryEmailAddressId && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-10 w-10 md:h-8 md:w-8 rounded-md"
+                            disabled={isUpdating}
+                            aria-label="More options"
+                          >
+                            <MoreVertical className="w-5 h-5 md:w-4 md:h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleSetPrimaryEmail(email.id)}>
+                            Set as primary
+                          </DropdownMenuItem>
+                          {!email.verification?.status && (
+                            <DropdownMenuItem onClick={() => handleResendEmailVerification(email.id)}>
+                              Resend verification
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => handleDeleteEmail(email.id)}
+                          >
+                            Remove
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={handleAddEmail}
-                  disabled={isUpdating || !newEmail || !validateEmail(newEmail)}
-                >
-                  {isUpdating ? (
-                    <span className="flex items-center gap-2">
-                      Adding...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <Check className="w-4 h-4" />
-                      Add email
-                    </span>
-                  )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </CardContent>
-      </Card>
+              ))}
+              <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    className="w-full mt-3 flex items-center justify-center gap-2 h-10"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add email address
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-sm">
+                  <DialogHeader>
+                    <DialogTitle>Add email address</DialogTitle>
+                    <DialogDescription>
+                      Enter a new email address. A verification email will be sent.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email address</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="your@email.com"
+                        value={newEmail}
+                        onChange={(e) => setNewEmail(e.target.value)}
+                        className="h-10"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      onClick={handleAddEmail}
+                      disabled={isUpdating || !newEmail || !validateEmail(newEmail)}
+                    >
+                      {isUpdating ? "Adding..." : "Add email"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardContent>
+          </Card>
 
-      <Card className="group hover:shadow-md transition-shadow duration-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Phone className="w-5 h-5 text-primary" />
-            Phone numbers
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {user?.phoneNumbers.map((phone) => (
-            <div key={phone.id} className="flex items-center justify-between group/phone p-2 rounded-lg hover:bg-muted/50 transition-colors duration-200">
-              <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-muted-foreground" />
-                <span>{phone.phoneNumber}</span>
-                {phone.id === user.primaryPhoneNumberId && (
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    Primary
-                  </span>
-                )}
-                {!phone.verification?.status && (
-                  <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-500">
-                    Unverified
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        size="icon" 
-                        variant="ghost" 
-                        className="h-8 w-8 opacity-0 group-hover/phone:opacity-100 transition-opacity duration-200"
-                        onClick={() => copyToClipboard(phone.phoneNumber)}
-                      >
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Copy phone number</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                {phone.id !== user.primaryPhoneNumberId && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        disabled={isUpdating}
-                      >
-                        <MoreVertical className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleSetPrimaryPhone(phone.id)}>
-                        Set as primary
-                      </DropdownMenuItem>
-                      {!phone.verification?.status && (
-                        <DropdownMenuItem onClick={() => handleResendPhoneVerification(phone.id)}>
-                          Resend verification
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => handleDeletePhone(phone.id)}
-                      >
-                        Remove
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </div>
-            </div>
-          ))}
-          <Dialog open={isPhoneDialogOpen} onOpenChange={setIsPhoneDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="w-full mt-4">
-                <Plus className="w-4 h-4 mr-2" />
-                Add phone number
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add phone number</DialogTitle>
-                <DialogDescription>
-                  Enter a new phone number. A verification code will be sent.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone number</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="+1234567890"
-                    value={newPhone}
-                    onChange={(e) => setNewPhone(e.target.value)}
-                  />
-                  <p className="text-sm text-muted-foreground">
-                    Include country code (e.g., +1 for US)
-                  </p>
+          <Card className="group hover:shadow-md transition-shadow duration-200">
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg flex items-center gap-2">
+                <Phone className="w-4 h-4 xs:w-5 xs:h-5 text-primary" />
+                Phone numbers
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-1 xs:pt-2 space-y-2 xs:space-y-3 md:space-y-4">
+              {user?.phoneNumbers.map((phone) => (
+                <div key={phone.id} className="flex items-center justify-between py-2">
+                  <div className="flex items-center gap-2 max-w-[65%]">
+                    <Phone className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <span className="text-sm truncate">{phone.phoneNumber}</span>
+                    {phone.id === user.primaryPhoneNumberId && (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                        Primary
+                      </span>
+                    )}
+                    {!phone.verification?.status && (
+                      <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-500">
+                        Unverified
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-10 w-10 md:h-8 md:w-8 rounded-md"
+                      onClick={() => copyToClipboard(phone.phoneNumber)}
+                      aria-label={`Copy ${phone.phoneNumber}`}
+                    >
+                      <Copy className="w-5 h-5 md:w-4 md:h-4" />
+                    </Button>
+                    {phone.id !== user.primaryPhoneNumberId && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-10 w-10 md:h-8 md:w-8 rounded-md"
+                            disabled={isUpdating}
+                            aria-label="More options"
+                          >
+                            <MoreVertical className="w-5 h-5 md:w-4 md:h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleSetPrimaryPhone(phone.id)}>
+                            Set as primary
+                          </DropdownMenuItem>
+                          {!phone.verification?.status && (
+                            <DropdownMenuItem onClick={() => handleResendPhoneVerification(phone.id)}>
+                              Resend verification
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => handleDeletePhone(phone.id)}
+                          >
+                            Remove
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={handleAddPhone}
-                  disabled={isUpdating || !newPhone || !validatePhone(newPhone)}
+              ))}
+              <Dialog open={isPhoneDialogOpen} onOpenChange={setIsPhoneDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    className="w-full mt-3 flex items-center justify-center gap-2 h-10"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add phone number
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-sm">
+                  <DialogHeader>
+                    <DialogTitle>Add phone number</DialogTitle>
+                    <DialogDescription>
+                      Enter a new phone number. A verification code will be sent.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Phone number</Label>
+                      <Input
+                        id="phone"
+                        type="tel"
+                        placeholder="+1234567890"
+                        value={newPhone}
+                        onChange={(e) => setNewPhone(e.target.value)}
+                        className="h-10"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Include country code (e.g., +1 for US)
+                      </p>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      onClick={handleAddPhone}
+                      disabled={isUpdating || !newPhone || !validatePhone(newPhone)}
+                    >
+                      {isUpdating ? "Adding..." : "Add phone"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </CardContent>
+          </Card>
+
+          <Card className="group hover:shadow-md transition-shadow duration-200">
+            <CardHeader className="p-3 xs:p-4 md:p-6 pb-1 xs:pb-2 md:pb-3">
+              <CardTitle className="text-sm xs:text-base md:text-lg flex items-center gap-2">
+                <Shield className="w-4 h-4 xs:w-5 xs:h-5 text-primary" />
+                Connected accounts
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Connect your accounts to enable single sign-on and other features.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-3 xs:p-4 md:p-6 pt-1 xs:pt-2 space-y-2 xs:space-y-3 md:space-y-4">
+              {user?.externalAccounts.map((account) => (
+                <div
+                  key={account.id}
+                  className="flex items-center justify-between py-2"
                 >
-                  {isUpdating ? (
-                    <span className="flex items-center gap-2">
-                      Adding...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <Check className="w-4 h-4" />
-                      Add phone
-                    </span>
-                  )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </CardContent>
-      </Card>
+                  <div className="flex items-center gap-2 max-w-[65%]">
+                    {account.provider === 'google' && (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24">
+                        <path
+                          fill="currentColor"
+                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        />
+                      </svg>
+                    )}
+                    {account.provider === 'github' && <Github className="w-5 h-5" />}
+                    {account.provider === 'microsoft' && (
+                      <svg className="w-5 h-5" viewBox="0 0 23 23">
+                        <path fill="#f25022" d="M1 1h10v10H1z"/>
+                        <path fill="#00a4ef" d="M1 12h10v10H1z"/>
+                        <path fill="#7fba00" d="M12 1h10v10H12z"/>
+                        <path fill="#ffb900" d="M12 12h10v10H12z"/>
+                      </svg>
+                    )}
+                    <div className="flex flex-col overflow-hidden">
+                      <span className="capitalize text-sm truncate">{account.provider}</span>
+                      <span className="text-xs text-muted-foreground truncate">Connected account</span>
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8"
+                    onClick={() => handleDisconnectOAuth(account.provider)}
+                    disabled={isUpdating}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
 
-      <Card className="group hover:shadow-md transition-shadow duration-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-primary" />
-            Connected accounts
-          </CardTitle>
-          <CardDescription>
-            Connect your accounts to enable single sign-on and other features.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {user?.externalAccounts.map((account) => (
-            <div
-              key={account.id}
-              className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors duration-200"
-            >
-              <div className="flex items-center gap-3">
-                {account.provider === 'google' && (
-                  <svg className="w-5 h-5" viewBox="0 0 24 24">
-                    <path
-                      fill="currentColor"
-                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                    />
-                  </svg>
+              <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 mt-3">
+                {!user?.externalAccounts.some(acc => acc.provider === 'google') && (
+                  <Button
+                    variant="outline"
+                    className="w-full h-10 flex items-center justify-center gap-2"
+                    onClick={() => handleConnectOAuth('oauth_google')}
+                    disabled={isUpdating}
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24">
+                      <path
+                        fill="currentColor"
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                      />
+                      <path
+                        fill="currentColor"
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                      />
+                      <path
+                        fill="currentColor"
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                      />
+                      <path
+                        fill="currentColor"
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                      />
+                    </svg>
+                    Connect Google
+                  </Button>
                 )}
-                {account.provider === 'github' && <Github className="w-5 h-5" />}
-                {account.provider === 'microsoft' && (
-                  <svg className="w-5 h-5" viewBox="0 0 23 23">
-                    <path fill="#f25022" d="M1 1h10v10H1z"/>
-                    <path fill="#00a4ef" d="M1 12h10v10H1z"/>
-                    <path fill="#7fba00" d="M12 1h10v10H12z"/>
-                    <path fill="#ffb900" d="M12 12h10v10H12z"/>
-                  </svg>
+
+                {!user?.externalAccounts.some(acc => acc.provider === 'github') && (
+                  <Button
+                    variant="outline"
+                    className="w-full h-10 flex items-center justify-center gap-2"
+                    onClick={() => handleConnectOAuth('oauth_github')}
+                    disabled={isUpdating}
+                  >
+                    <Github className="w-4 h-4" />
+                    Connect GitHub
+                  </Button>
                 )}
-                <span className="capitalize">{account.provider}</span>
-                <span className="text-sm text-muted-foreground">
-                  Connected account
-                </span>
+
+                {!user?.externalAccounts.some(acc => acc.provider === 'microsoft') && (
+                  <Button
+                    variant="outline"
+                    className="w-full h-10 flex items-center justify-center gap-2"
+                    onClick={() => handleConnectOAuth('oauth_microsoft')}
+                    disabled={isUpdating}
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 23 23">
+                      <path fill="#f25022" d="M1 1h10v10H1z"/>
+                      <path fill="#00a4ef" d="M1 12h10v10H1z"/>
+                      <path fill="#7fba00" d="M12 1h10v10H12z"/>
+                      <path fill="#ffb900" d="M12 12h10v10H12z"/>
+                    </svg>
+                    Connect Microsoft
+                  </Button>
+                )}
               </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                onClick={() => handleDisconnectOAuth(account.provider)}
-                disabled={isUpdating}
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          ))}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-            {!user?.externalAccounts.some(acc => acc.provider === 'google') && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => handleConnectOAuth('oauth_google')}
-                disabled={isUpdating}
-              >
-                <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
-                  <path
-                    fill="currentColor"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="currentColor"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="currentColor"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  />
-                  <path
-                    fill="currentColor"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  />
-                </svg>
-                Connect Google
-              </Button>
-            )}
-
-            {!user?.externalAccounts.some(acc => acc.provider === 'github') && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => handleConnectOAuth('oauth_github')}
-                disabled={isUpdating}
-              >
-                <Github className="w-4 h-4 mr-2" />
-                Connect GitHub
-              </Button>
-            )}
-
-            {!user?.externalAccounts.some(acc => acc.provider === 'microsoft') && (
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => handleConnectOAuth('oauth_microsoft')}
-                disabled={isUpdating}
-              >
-                <svg className="w-4 h-4 mr-2" viewBox="0 0 23 23">
-                  <path fill="#f25022" d="M1 1h10v10H1z"/>
-                  <path fill="#00a4ef" d="M1 12h10v10H1z"/>
-                  <path fill="#7fba00" d="M12 1h10v10H12z"/>
-                  <path fill="#ffb900" d="M12 12h10v10H12z"/>
-                </svg>
-                Connect Microsoft
-              </Button>
-            )}
-          </div>
+            </CardContent>
+          </Card>
         </CardContent>
       </Card>
     </div>

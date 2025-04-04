@@ -421,7 +421,8 @@ const BackupRestore = () => {
 
   return (
     <PageTransition>
-      <div className="container mx-auto py-8 space-y-8">
+      <div className="page-container py-4 px-2 xs:px-3 md:py-6 md:px-6">
+      <div className="flex flex-col gap-3 md:gap-6">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold">Backup & Restore</h1>
@@ -429,162 +430,163 @@ const BackupRestore = () => {
               Export your data for safekeeping or import from a backup file
             </p>
           </div>
-        </div>
+          </div>
 
-        {/* File Format Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle>File Format Requirements</CardTitle>
-            <CardDescription>
-              Learn about supported file formats and data structure requirements
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <h3 className="font-medium">Supported Formats</h3>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm">JSON Format</h4>
-                  <p className="text-sm text-muted-foreground">
-                    A single JSON file containing all your data (tasks, members, and projects)
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm">CSV Format</h4>
-                  <p className="text-sm text-muted-foreground">
-                    A ZIP file containing three CSV files: tasks.csv, members.csv, and projects.csv
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="font-medium">CSV File Requirements</h3>
+          {/* File Format Information */}
+          <Card>
+            <CardHeader>
+              <CardTitle>File Format Requirements</CardTitle>
+              <CardDescription>
+                Learn about supported file formats and data structure requirements
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
               <div className="space-y-4">
-                <div>
-                  <h4 className="font-medium text-sm">tasks.csv</h4>
-                  <p className="text-sm text-muted-foreground">Required columns:</p>
-                  <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
-                    <li>id, title, description, status, priority, dueDate, createdAt, updatedAt, tags, assignedTo, position, focusSessions</li>
-                    <li>status must be: todo, in-progress, or completed</li>
-                    <li>priority must be: low, medium, or high</li>
-                    <li>tags should be semicolon-separated (e.g., "tag1;tag2;tag3")</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="font-medium text-sm">members.csv</h4>
-                  <p className="text-sm text-muted-foreground">Required columns:</p>
-                  <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
-                    <li>id, name, email, status, lastActive, createdAt</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="font-medium text-sm">projects.csv</h4>
-                  <p className="text-sm text-muted-foreground">Required columns:</p>
-                  <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
-                    <li>id, name, description, status, completion, startDate, endDate, createdAt, updatedAt, teamMembers</li>
-                    <li>status must be: In Progress, On Hold, or Completed</li>
-                    <li>teamMembers should be semicolon-separated member IDs</li>
-                  </ul>
+                <h3 className="font-medium">Supported Formats</h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">JSON Format</h4>
+                    <p className="text-sm text-muted-foreground">
+                      A single JSON file containing all your data (tasks, members, and projects)
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">CSV Format</h4>
+                    <p className="text-sm text-muted-foreground">
+                      A ZIP file containing three CSV files: tasks.csv, members.csv, and projects.csv
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="space-y-4">
-              <h3 className="font-medium">Date Format Requirements</h3>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Dates without time</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Format: yyyy-MM-dd<br />
-                    Example: 2024-03-20
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Timestamps</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Format: yyyy-MM-dd HH:mm:ss<br />
-                    Example: 2024-03-20 14:30:00
-                  </p>
+              <div className="space-y-4">
+                <h3 className="font-medium">CSV File Requirements</h3>
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-medium text-sm">tasks.csv</h4>
+                    <p className="text-sm text-muted-foreground">Required columns:</p>
+                    <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
+                      <li>id, title, description, status, priority, dueDate, createdAt, updatedAt, tags, assignedTo, position, focusSessions</li>
+                      <li>status must be: todo, in-progress, or completed</li>
+                      <li>priority must be: low, medium, or high</li>
+                      <li>tags should be semicolon-separated (e.g., "tag1;tag2;tag3")</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="font-medium text-sm">members.csv</h4>
+                    <p className="text-sm text-muted-foreground">Required columns:</p>
+                    <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
+                      <li>id, name, email, status, lastActive, createdAt</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="font-medium text-sm">projects.csv</h4>
+                    <p className="text-sm text-muted-foreground">Required columns:</p>
+                    <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
+                      <li>id, name, description, status, completion, startDate, endDate, createdAt, updatedAt, teamMembers</li>
+                      <li>status must be: In Progress, On Hold, or Completed</li>
+                      <li>teamMembers should be semicolon-separated member IDs</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="space-y-4">
-              <h3 className="font-medium">Important Notes</h3>
-              <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
-                <li>Fields containing commas should be wrapped in quotes</li>
-                <li>Importing a backup will replace all current data</li>
-                <li>Make sure all required fields are present in your CSV files</li>
-                <li>Values in multi-value fields (tags, teamMembers) should be semicolon-separated</li>
-              </ul>
-            </div>
-          </CardContent>
-        </Card>
+              <div className="space-y-4">
+                <h3 className="font-medium">Date Format Requirements</h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">Dates without time</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Format: yyyy-MM-dd<br />
+                      Example: 2024-03-20
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">Timestamps</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Format: yyyy-MM-dd HH:mm:ss<br />
+                      Example: 2024-03-20 14:30:00
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-        {/* Existing Export/Import Cards */}
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Export Data</CardTitle>
-              <CardDescription>
-                Download your data in JSON or CSV format
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-4">
-                <Button onClick={() => handleExport('json')} className="w-full">
-                  <Download className="mr-2 h-4 w-4" />
-                  Export as JSON
-                </Button>
-                <Button onClick={() => handleExport('csv')} className="w-full">
-                  <Download className="mr-2 h-4 w-4" />
-                  Export as CSV
-                </Button>
+              <div className="space-y-4">
+                <h3 className="font-medium">Important Notes</h3>
+                <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
+                  <li>Fields containing commas should be wrapped in quotes</li>
+                  <li>Importing a backup will replace all current data</li>
+                  <li>Make sure all required fields are present in your CSV files</li>
+                  <li>Values in multi-value fields (tags, teamMembers) should be semicolon-separated</li>
+                </ul>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Import Data</CardTitle>
-              <CardDescription>
-                Restore your data from a backup file
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-4">
-                <input
-                  type="file"
-                  accept=".json,.zip"
-                  onChange={handleImport}
-                  className="hidden"
-                  id="backup-file"
-                />
-                <label
-                  htmlFor="backup-file"
-                  className="flex-1 cursor-pointer"
-                >
-                  <Button 
-                    variant="outline" 
-                    className="w-full"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById('backup-file')?.click();
-                    }}
-                  >
-                    <Upload className="mr-2 h-4 w-4" />
-                    Choose Backup File
+          {/* Existing Export/Import Cards */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Export Data</CardTitle>
+                <CardDescription>
+                  Download your data in JSON or CSV format
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex gap-4">
+                  <Button onClick={() => handleExport('json')} className="w-full">
+                    <Download className="mr-2 h-4 w-4" />
+                    Export as JSON
                   </Button>
-                </label>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Supported formats: JSON (.json) or CSV (.zip)
-              </p>
-            </CardContent>
-          </Card>
+                  <Button onClick={() => handleExport('csv')} className="w-full">
+                    <Download className="mr-2 h-4 w-4" />
+                    Export as CSV
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Import Data</CardTitle>
+                <CardDescription>
+                  Restore your data from a backup file
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <input
+                    type="file"
+                    accept=".json,.zip"
+                    onChange={handleImport}
+                    className="hidden"
+                    id="backup-file"
+                  />
+                  <label
+                    htmlFor="backup-file"
+                    className="flex-1 cursor-pointer"
+                  >
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById('backup-file')?.click();
+                      }}
+                    >
+                      <Upload className="mr-2 h-4 w-4" />
+                      Choose Backup File
+                    </Button>
+                  </label>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Supported formats: JSON (.json) or CSV (.zip)
+                </p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </PageTransition>

@@ -77,32 +77,32 @@ export function NotificationSettings() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Browser Notifications</CardTitle>
-        <CardDescription>
+      <CardHeader className="p-4 xs:p-5 md:p-6 pb-2 xs:pb-3">
+        <CardTitle className="text-base xs:text-lg md:text-xl">Browser Notifications</CardTitle>
+        <CardDescription className="text-xs xs:text-sm">
           Configure how you want to receive notifications
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="space-y-2">
+      <CardContent className="p-4 xs:p-5 md:p-6 pt-2 xs:pt-3 space-y-4 xs:space-y-5 md:space-y-6">
+        <div className="space-y-1 xs:space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="notifications" className="text-base">Enable Notifications</Label>
+            <Label htmlFor="notifications" className="text-sm xs:text-base">Enable Notifications</Label>
             <Switch
               id="notifications"
               checked={enabled && permission === 'granted'}
               onCheckedChange={handleToggleNotifications}
             />
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {permission === 'granted'
               ? 'You will receive notifications for upcoming task deadlines'
               : 'Enable notifications to get reminded about task deadlines'}
           </p>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1 xs:space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="sound" className="text-base">Notification Sound</Label>
+            <Label htmlFor="sound" className="text-sm xs:text-base">Notification Sound</Label>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
@@ -110,8 +110,9 @@ export function NotificationSettings() {
                 onClick={testSound}
                 disabled={!soundEnabled || isTestingSound}
                 title="Test notification sound"
+                className="h-8 w-8 xs:h-9 xs:w-9"
               >
-                <Volume2 className={`h-4 w-4 ${isTestingSound ? 'animate-pulse' : ''}`} />
+                <Volume2 className={`h-3 w-3 xs:h-4 xs:w-4 ${isTestingSound ? 'animate-pulse' : ''}`} />
               </Button>
               <Switch
                 id="sound"
@@ -122,7 +123,7 @@ export function NotificationSettings() {
               />
             </div>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Play a sound when notifications are received.
           </p>
         </div>

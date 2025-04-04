@@ -1,17 +1,17 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { Task, TaskPriority, useTaskStore } from '@/store/taskStore';
@@ -130,8 +130,8 @@ const TaskItem: React.FC<TaskItemProps> = ({
         data-task-id={task.id}
         data-task-status={task.status}
       >
-        <div className="p-3.5 space-y-2">
-          <div className="flex items-start gap-2">
+        <div className="p-2.5 xs:p-3.5 space-y-1.5 xs:space-y-2">
+          <div className="flex items-start gap-1.5 xs:gap-2">
             {isDraggable && (
               <div 
                 className={cn(
@@ -145,18 +145,18 @@ const TaskItem: React.FC<TaskItemProps> = ({
                 data-task-status={task.status}
                 data-task-id={task.id}
               >
-                <GripVertical size={16} />
+                <GripVertical size={14} className="xs:h-4 xs:w-4" />
               </div>
             )}
             
             <Button
               variant="ghost"
-              className="rounded-full h-5 w-5 mt-0.5 p-0 flex-shrink-0"
+              className="rounded-full h-4 w-4 xs:h-5 xs:w-5 mt-0.5 p-0 flex-shrink-0"
               onClick={handleComplete}
             >
               <CheckCircle 
                 className={cn(
-                  'h-5 w-5', 
+                  'h-4 w-4 xs:h-5 xs:w-5', 
                   task.status === 'completed' && 'text-green-500',
                   task.status === 'in-progress' && 'text-amber-500',
                   task.status === 'todo' && 'text-blue-500'
@@ -166,10 +166,10 @@ const TaskItem: React.FC<TaskItemProps> = ({
             </Button>
             
             <div className="min-w-0 flex-grow">
-              <div className="flex items-start justify-between gap-1.5">
+              <div className="flex items-start justify-between gap-1">
                 <h3
                   className={cn(
-                    'font-medium leading-tight text-balance break-words',
+                    'font-medium leading-tight text-sm xs:text-base text-balance break-words',
                     isCompleted && 'line-through text-muted-foreground/70'
                   )}
                 >
@@ -179,8 +179,8 @@ const TaskItem: React.FC<TaskItemProps> = ({
                 <div className="flex-shrink-0 mt-0.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 -mr-1.5">
-                        <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground/70" />
+                      <Button variant="ghost" size="icon" className="h-5 w-5 xs:h-6 xs:w-6 -mr-1">
+                        <MoreHorizontal className="h-3 w-3 xs:h-3.5 xs:w-3.5 text-muted-foreground/70" />
                         <span className="sr-only">More options</span>
                       </Button>
                     </DropdownMenuTrigger>
@@ -209,16 +209,16 @@ const TaskItem: React.FC<TaskItemProps> = ({
           </div>
           
           {task.description && (
-            <p className="text-sm text-muted-foreground/70 break-words line-clamp-2 ml-7">
+            <p className="text-xs xs:text-sm text-muted-foreground/70 break-words line-clamp-2 ml-6 xs:ml-7">
               {task.description}
             </p>
           )}
           
-          <div className="flex flex-wrap items-center justify-between ml-7 mt-2.5">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between ml-6 xs:ml-7 mt-1.5 xs:mt-2.5 gap-y-1.5">
+            <div className="flex items-center gap-1.5 xs:gap-2 flex-wrap">
               <span
                 className={cn(
-                  'h-4 rounded-full px-1.5 text-xs font-medium whitespace-nowrap flex items-center',
+                  'h-3.5 xs:h-4 rounded-full px-1 xs:px-1.5 text-[10px] xs:text-xs font-medium whitespace-nowrap flex items-center',
                   priorityClasses[task.priority]
                 )}
               >
@@ -228,7 +228,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
               
               {task.dueDate && (
                 <span className={cn(
-                  "whitespace-nowrap flex items-center gap-1 text-xs",
+                  "whitespace-nowrap flex items-center gap-0.5 xs:gap-1 text-[10px] xs:text-xs",
                   isOverdue && !isCompleted && "text-red-500",
                   isDueSoon && !isCompleted && "text-yellow-500",
                   isTomorrowDue && !isCompleted && "text-blue-500",
@@ -241,19 +241,19 @@ const TaskItem: React.FC<TaskItemProps> = ({
               )}
             </div>
             
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 xs:gap-2">
               {task.tags && task.tags.length > 0 && (
                 <div className="flex gap-1">
                   {task.tags.slice(0, 1).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-secondary/50 px-1.5 py-0.5 text-xs text-secondary-foreground/70"
+                      className="rounded-full bg-secondary/50 px-1 xs:px-1.5 py-0.5 text-[10px] xs:text-xs text-secondary-foreground/70"
                     >
                       {tag}
                     </span>
                   ))}
                   {task.tags.length > 1 && (
-                    <span className="rounded-full bg-secondary/50 px-1.5 py-0.5 text-xs text-secondary-foreground/70">
+                    <span className="rounded-full bg-secondary/50 px-1 xs:px-1.5 py-0.5 text-[10px] xs:text-xs text-secondary-foreground/70">
                       +{task.tags.length - 1}
                     </span>
                   )}
@@ -262,9 +262,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
               
               {task.assignedTo && (
                 <div className="flex items-center">
-                  <Avatar className="h-4 w-4">
+                  <Avatar className="h-3.5 w-3.5 xs:h-4 xs:w-4">
                     <AvatarImage src="/placeholder-user.png" alt="Assigned user" />
-                    <AvatarFallback className="text-[8px]">{task.assignedTo.charAt(0).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="text-[7px] xs:text-[8px]">{task.assignedTo.charAt(0).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </div>
               )}

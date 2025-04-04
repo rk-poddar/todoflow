@@ -1,6 +1,9 @@
+import logoDark from '@/assets/logo-dark.svg';
+import logoLight from '@/assets/logo-light.svg';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
 } from '@/components/ui/sheet';
 import {
@@ -27,7 +30,8 @@ import {
   Plus,
   Settings,
   Users,
-  Volume2
+  Volume2,
+  X
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -107,7 +111,7 @@ SidebarItem.displayName = 'SidebarItem';
 const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { sidebarOpen, setSidebarOpen, toggleSidebar } = useApp();
+  const { sidebarOpen, setSidebarOpen, toggleSidebar, theme } = useApp();
   const isMobile = useIsMobile();
   
   // Ensure sidebar state is updated when view changes
@@ -119,7 +123,7 @@ const Sidebar = () => {
         try {
           const shouldBeOpen = JSON.parse(storedState);
           if (!shouldBeOpen) {
-;
+            setSidebarOpen(false);
           }
         } catch (e) {
           setSidebarOpen(true);
@@ -230,7 +234,9 @@ const Sidebar = () => {
     <div className="h-full flex flex-col">
       <div className="flex-1 overflow-y-auto py-3 md:py-6">
         <div className={cn("px-3", !sidebarOpen && "md:px-2")}>
-          <div className="mb-6 flex items-center justify-center">
+          <div className={cn(
+            "mb-6 flex items-center justify-center",
+          )}>
             <Button 
               variant="default"
               className={cn(
@@ -354,9 +360,21 @@ const Sidebar = () => {
       <Sheet open={sidebarOpen} onOpenChange={toggleSidebar}>
         <SheetContent 
           side="left" 
-          className="w-[280px] pt-16 z-50 flex flex-col overflow-hidden p-0 border-r border-border/40"
+          className="w-[280px] z-50 flex flex-col overflow-hidden p-0 border-r border-border/40"
         >
           <div className="flex-1 overflow-y-auto">
+            <div className="sticky top-0 left-0 right-0 z-[100] flex items-center justify-between p-4 mb-2 bg-background border-b border-border/20">
+              <div className="flex items-center gap-2">
+                <div className="size-8 rounded-full bg-primary flex items-center justify-center">
+                  <img src={theme === 'dark' ? logoDark : logoLight} alt="Logo" className="size-5" />
+                </div>
+                <span className="font-medium text-base">TodoFlow</span>
+              </div>
+              <SheetClose className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none">
+                <X className="h-5 w-5" />
+                <span className="sr-only">Close</span>
+              </SheetClose>
+            </div>
             {sidebarContent}
           </div>
         </SheetContent>

@@ -100,6 +100,7 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
       assignedTo: data.assignedTo,
       tags: data.tags,
       position: 0,
+      completed: false,
     });
   }
 

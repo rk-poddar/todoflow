@@ -75,29 +75,30 @@ export function SecuritySettings() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Security</CardTitle>
-        <CardDescription>
+      <CardHeader className="p-4 xs:p-5 md:p-6 pb-2 xs:pb-3">
+        <CardTitle className="text-base xs:text-lg md:text-xl">Security</CardTitle>
+        <CardDescription className="text-xs xs:text-sm">
           Manage your security preferences
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="p-4 xs:p-5 md:p-6 pt-2 xs:pt-3 space-y-4 xs:space-y-5 md:space-y-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 xs:space-y-4">
             <FormField
               control={form.control}
               name="currentPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current Password</FormLabel>
+                  <FormLabel className="text-sm xs:text-base">Current Password</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
                       placeholder="Enter your current password"
+                      className="h-9 xs:h-10"
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs xs:text-sm" />
                 </FormItem>
               )}
             />
@@ -107,15 +108,16 @@ export function SecuritySettings() {
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Password</FormLabel>
+                  <FormLabel className="text-sm xs:text-base">New Password</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
                       placeholder="Enter your new password"
+                      className="h-9 xs:h-10"
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs xs:text-sm" />
                 </FormItem>
               )}
             />
@@ -125,21 +127,22 @@ export function SecuritySettings() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel className="text-sm xs:text-base">Confirm Password</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
                       placeholder="Confirm your new password"
+                      className="h-9 xs:h-10"
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-xs xs:text-sm" />
                 </FormItem>
               )}
             />
 
-            <div className="flex items-center gap-2">
-              <Button type="submit" disabled={isLoading}>
+            <div className="flex flex-col xs:flex-row items-center gap-2 pt-2">
+              <Button type="submit" disabled={isLoading} className="w-full xs:w-auto">
                 {isLoading ? "Updating..." : "Update password"}
               </Button>
               <Button 
@@ -147,6 +150,7 @@ export function SecuritySettings() {
                 variant="outline" 
                 onClick={() => form.reset()}
                 disabled={isLoading}
+                className="w-full xs:w-auto mt-2 xs:mt-0"
               >
                 Cancel
               </Button>
