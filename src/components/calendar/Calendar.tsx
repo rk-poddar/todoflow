@@ -599,7 +599,7 @@ const TaskCalendar = () => {
         </div>
       
         <div className="grid grid-cols-1 lg:grid-cols-7 gap-3 xs:gap-4 md:gap-6">
-          <div className="col-span-1 lg:col-span-5">
+          <div className="col-span-1 lg:col-span-5 max-h-[582px]">
             <Card className="h-full">
               <CardHeader className="p-3 xs:p-4 md:p-6 space-y-1 xs:space-y-2">
                 <CardTitle className="text-base xs:text-lg">Tasks Calendar</CardTitle>
@@ -714,7 +714,7 @@ const TaskCalendar = () => {
                     )
                   ) : (
                     Object.keys(tasksByDate).length > 0 ? (
-                      <div className="space-y-3 xs:space-y-4">
+                      <div className="space-y-3 xs:space-y-4 overflow-y-auto max-h-[calc(100vh-25rem)] pr-1">
                         {Object.entries(tasksByDate).map(([dateKey, dateTasks]) => (
                           <div key={dateKey}>
                             <h3 className="text-xs xs:text-sm font-medium mb-1.5 xs:mb-2">
