@@ -1,6 +1,8 @@
 import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard';
+import { FocusAnalytics } from '@/components/analytics/FocusAnalytics';
 import PageTransition from '@/components/ui/PageTransition';
-import { BarChart3 } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BarChart3, Brain } from 'lucide-react';
 
 const Analytics = () => {
   return (
@@ -19,7 +21,30 @@ const Analytics = () => {
             </div>
           </div>
           
-          <AnalyticsDashboard />
+          <Tabs defaultValue="tasks" className="w-full">
+            <TabsList className="w-full flex mb-6">
+              <TabsTrigger value="tasks" className="flex-1">
+                <span className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4" />
+                  <span>Task Analytics</span>
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="focus" className="flex-1">
+                <span className="flex items-center gap-2">
+                  <Brain className="h-4 w-4" />
+                  <span>Focus Analytics</span>
+                </span>
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="tasks" className="mt-0">
+              <AnalyticsDashboard />
+            </TabsContent>
+            
+            <TabsContent value="focus" className="mt-0">
+              <FocusAnalytics />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </PageTransition>
