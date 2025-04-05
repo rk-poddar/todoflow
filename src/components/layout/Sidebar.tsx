@@ -284,44 +284,44 @@ const Sidebar = () => {
             </div>
 
             {/* Workspace Section */}
-            {sidebarOpen && (
-              <div>
+            <div>
+              {sidebarOpen && (
                 <h3 className="mb-2 px-3 text-xs font-semibold text-muted-foreground">WORKSPACE</h3>
-                <div className="space-y-1">
-                  {navigation.slice(4, 8).map((item) => (
-                    <SidebarItem
-                      key={item.to}
-                      icon={item.icon}
-                      label={item.label}
-                      to={item.to}
-                      badge={item.badge}
-                      isActive={location.pathname === item.to}
-                      collapsed={!sidebarOpen}
-                    />
-                  ))}
-                </div>
+              )}
+              <div className="space-y-1">
+                {navigation.slice(4, 8).map((item) => (
+                  <SidebarItem
+                    key={item.to}
+                    icon={item.icon}
+                    label={item.label}
+                    to={item.to}
+                    badge={item.badge}
+                    isActive={location.pathname === item.to}
+                    collapsed={!sidebarOpen}
+                  />
+                ))}
               </div>
-            )}
+            </div>
 
             {/* Settings & Support Section */}
-            {sidebarOpen && (
-              <div>
+            <div>
+              {sidebarOpen && (
                 <h3 className="mb-2 px-3 text-xs font-semibold text-muted-foreground">SETTINGS & SUPPORT</h3>
-                <div className="space-y-1">
-                  {navigation.slice(8).map((item) => (
-                    <SidebarItem
-                      key={item.to}
-                      icon={item.icon}
-                      label={item.label}
-                      to={item.to}
-                      badge={item.badge}
-                      isActive={location.pathname === item.to}
-                      collapsed={!sidebarOpen}
-                    />
-                  ))}
-                </div>
+              )}
+              <div className="space-y-1">
+                {navigation.slice(8).map((item) => (
+                  <SidebarItem
+                    key={item.to}
+                    icon={item.icon}
+                    label={item.label}
+                    to={item.to}
+                    badge={item.badge}
+                    isActive={location.pathname === item.to}
+                    collapsed={!sidebarOpen}
+                  />
+                ))}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

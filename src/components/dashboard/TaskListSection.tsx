@@ -9,11 +9,13 @@ interface TaskListSectionProps {
   tasks: Task[];
   title?: string;
   emptyMessage?: string;
+  maxTasks?: number;
 }
 
 const TaskListSection = ({ 
   tasks, 
-  title = "Due Today"
+  title = "Due Today",
+  maxTasks
 }: TaskListSectionProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') || 'all';
@@ -31,6 +33,20 @@ const TaskListSection = ({
   const todoTasks = tasks.filter(task => task.status === 'todo');
   const inProgressTasks = tasks.filter(task => task.status === 'in-progress');
   const completedTasks = tasks.filter(task => task.status === 'completed');
+
+  // Apply maxTasks limit if provided
+  const limitTasks = (taskArray: Task[]) => {
+    if (maxTasks && maxTasks > 0) {
+      return taskArray.slice(0, maxTasks);
+    }
+    return taskArray;
+  };
+
+  // Limit tasks in each category
+  const limitedTasks = limitTasks(tasks);
+  const limitedTodoTasks = limitTasks(todoTasks);
+  const limitedInProgressTasks = limitTasks(inProgressTasks);
+  const limitedCompletedTasks = limitTasks(completedTasks);
 
   return (
     <div className="space-y-3 md:space-y-4">
@@ -81,7 +97,7 @@ const TaskListSection = ({
                 <TaskList 
                   title="" 
                   emptyMessage="No tasks found."
-                  tasks={tasks}
+                  tasks={limitedTasks}
                   hideControls={true}
                 />
               </div>
@@ -92,7 +108,7 @@ const TaskListSection = ({
                 <TaskList 
                   title="" 
                   emptyMessage="No to-do tasks."
-                  tasks={todoTasks}
+                  tasks={limitedTodoTasks}
                   hideControls={true}
                 />
               </div>
@@ -103,7 +119,7 @@ const TaskListSection = ({
                 <TaskList 
                   title="" 
                   emptyMessage="No in-progress tasks."
-                  tasks={inProgressTasks}
+                  tasks={limitedInProgressTasks}
                   hideControls={true}
                 />
               </div>
@@ -114,7 +130,7 @@ const TaskListSection = ({
                 <TaskList 
                   title="" 
                   emptyMessage="No completed tasks."
-                  tasks={completedTasks}
+                  tasks={limitedCompletedTasks}
                   hideControls={true}
                 />
               </div>

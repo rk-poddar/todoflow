@@ -53,7 +53,10 @@ const Index = () => {
           />
 
           <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2">
-            <TaskListSection tasks={todayTasks} />
+            <TaskListSection 
+              tasks={todayTasks} 
+              maxTasks={5} 
+            />
             
             <QuickAccessSection 
               taskCount={tasks.length}
