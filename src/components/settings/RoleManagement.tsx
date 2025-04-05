@@ -32,9 +32,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useOrganization, useUser } from '@clerk/clerk-react';
 import type { OrganizationMembershipResource } from '@clerk/types';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { BadgePlus, CheckCircle, Edit, FolderPlus, Settings, Shield, Trash, UserPlus, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -101,6 +103,7 @@ export default function RoleManagement() {
   const { toast } = useToast();
 
   const form = useForm<RoleFormValues>({
+    resolver: zodResolver(roleFormSchema),
     defaultValues: {
       name: '',
       description: '',
@@ -229,7 +232,15 @@ export default function RoleManagement() {
         </div>
         {isAdmin && (
           <Button 
-            onClick={() => setIsAddRoleOpen(true)} 
+            onClick={() => {
+              form.reset({
+                name: '',
+                description: '',
+                permissions: []
+              });
+              setSelectedRole(null);
+              setIsAddRoleOpen(true);
+            }}
             className="w-full xs:w-auto bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-sm transition-all duration-200"
           >
             <BadgePlus className="h-4 w-4 mr-2" />
@@ -527,242 +538,335 @@ export default function RoleManagement() {
           }
         }}
       >
-        <DialogContent className="sm:max-w-lg p-0">
-          <DialogHeader className="px-4 py-3 xs:p-6 border-b">
-            <DialogTitle className="text-base xs:text-lg md:text-xl">
+        <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-0 overflow-hidden flex flex-col max-h-[90vh]">
+          <DialogHeader className="px-6 pt-6 pb-3 border-b">
+            <DialogTitle className="text-lg">
               {selectedRole ? 'Edit Role' : 'Add New Role'}
             </DialogTitle>
-            <DialogDescription className="text-xs xs:text-sm">
+            <DialogDescription className="text-sm text-muted-foreground">
               {selectedRole
                 ? 'Edit role details and permissions'
                 : 'Create a new role with specific permissions'}
             </DialogDescription>
           </DialogHeader>
-
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="max-h-[60vh] overflow-y-auto px-4 xs:px-6 pb-4">
-                <div className="space-y-4 xs:space-y-5">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm xs:text-base">Role Name</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter role name" 
-                            className="h-9 xs:h-10"
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage className="text-xs xs:text-sm" />
-                      </FormItem>
-                    )}
-                  />
-      
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm xs:text-base">Description</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Enter role description"
-                            className="h-9 xs:h-10"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage className="text-xs xs:text-sm" />
-                      </FormItem>
-                    )}
-                  />
-      
-                  <FormField
-                    control={form.control}
-                    name="permissions"
-                    render={() => (
-                      <FormItem>
-                        <FormLabel className="text-sm xs:text-base">Permissions</FormLabel>
-                        <div className="space-y-3">
-                          {/* System Permissions */}
-                          <div className="bg-muted/50 rounded-lg p-2 pb-3">
-                            <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
-                              <Settings className="h-3.5 w-3.5 text-primary" />
-                              System
-                            </h3>
-                            <div className="grid grid-cols-2 gap-1.5">
-                              {AVAILABLE_PERMISSIONS
-                                .filter(p => ['org:role:manage', 'org:settings:manage', 'org:focus_mode:use', 
-                                             'org:data:import', 'org:data:export', 'org:analytics:view'].includes(p.value))
-                                .map((permission) => (
-                                  <FormField
-                                    key={permission.value}
-                                    control={form.control}
-                                    name="permissions"
-                                    render={({ field }) => (
-                                      <FormItem className="flex items-start space-x-1.5">
+          
+          <div className="px-6 py-4 overflow-y-auto flex-1">
+            <Form {...form}>
+              <form id="role-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem className="space-y-1">
+                      <FormLabel className="text-sm">Role Name</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g., Project Manager" 
+                          {...field} 
+                          className="h-9 text-sm"
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem className="space-y-1">
+                      <FormLabel className="text-sm">Description</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Brief description of this role"
+                          className="resize-none h-16 text-sm"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="permissions"
+                  render={() => (
+                    <FormItem>
+                      <div className="space-y-3">
+                        <FormLabel className="text-sm">Permissions</FormLabel>
+                        
+                        {/* Settings Permissions */}
+                        <div className="bg-muted/50 rounded-lg p-3">
+                          <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
+                            <Settings className="h-3.5 w-3.5 text-primary" />
+                            Settings
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {AVAILABLE_PERMISSIONS
+                              .filter(p => ['org:settings:manage', 'org:role:manage'].includes(p.value))
+                              .map((permission) => (
+                                <FormField
+                                  key={permission.value}
+                                  control={form.control}
+                                  name="permissions"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={permission.value}
+                                        className="flex flex-row items-start space-x-2 space-y-0 rounded-md border p-2"
+                                      >
                                         <FormControl>
                                           <Checkbox
                                             checked={field.value?.includes(permission.value)}
                                             onCheckedChange={(checked) => {
-                                              const value = permission.value;
-                                              const currentValues = field.value || [];
-                                              const newValues = checked
-                                                ? [...currentValues, value]
-                                                : currentValues.filter((v) => v !== value);
-                                              field.onChange(newValues);
+                                              return checked
+                                                ? field.onChange([...field.value, permission.value])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) => value !== permission.value
+                                                    )
+                                                  )
                                             }}
                                           />
                                         </FormControl>
-                                        <div className="space-y-0">
-                                          <span className="text-xs font-medium block leading-tight">{permission.label}</span>
-                                          <p className="text-[9px] text-muted-foreground leading-tight">{permission.value}</p>
+                                        <div className="leading-none">
+                                          <FormLabel className="text-xs font-normal">
+                                            {permission.label}
+                                          </FormLabel>
                                         </div>
                                       </FormItem>
-                                    )}
-                                  />
-                                ))}
-                            </div>
-                          </div>
-                          
-                          {/* Members Permissions */}
-                          <div className="bg-muted/50 rounded-lg p-2 pb-3">
-                            <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
-                              <Users className="h-3.5 w-3.5 text-primary" />
-                              Members
-                            </h3>
-                            <div className="grid grid-cols-2 gap-1.5">
-                              {AVAILABLE_PERMISSIONS
-                                .filter(p => ['org:member:view', 'org:member:delete', 'org:member:edit', 'org:member:create'].includes(p.value))
-                                .map((permission) => (
-                                  <FormField
-                                    key={permission.value}
-                                    control={form.control}
-                                    name="permissions"
-                                    render={({ field }) => (
-                                      <FormItem className="flex items-start space-x-1.5">
-                                        <FormControl>
-                                          <Checkbox
-                                            checked={field.value?.includes(permission.value)}
-                                            onCheckedChange={(checked) => {
-                                              const value = permission.value;
-                                              const currentValues = field.value || [];
-                                              const newValues = checked
-                                                ? [...currentValues, value]
-                                                : currentValues.filter((v) => v !== value);
-                                              field.onChange(newValues);
-                                            }}
-                                          />
-                                        </FormControl>
-                                        <div className="space-y-0">
-                                          <span className="text-xs font-medium block leading-tight">{permission.label}</span>
-                                          <p className="text-[9px] text-muted-foreground leading-tight">{permission.value}</p>
-                                        </div>
-                                      </FormItem>
-                                    )}
-                                  />
-                                ))}
-                            </div>
-                          </div>
-
-                          {/* Projects Permissions */}
-                          <div className="bg-muted/50 rounded-lg p-2 pb-3">
-                            <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
-                              <FolderPlus className="h-3.5 w-3.5 text-primary" />
-                              Projects
-                            </h3>
-                            <div className="grid grid-cols-2 gap-1.5">
-                              {AVAILABLE_PERMISSIONS
-                                .filter(p => ['org:project:delete', 'org:project:edit', 'org:project:create'].includes(p.value))
-                                .map((permission) => (
-                                  <FormField
-                                    key={permission.value}
-                                    control={form.control}
-                                    name="permissions"
-                                    render={({ field }) => (
-                                      <FormItem className="flex items-start space-x-1.5">
-                                        <FormControl>
-                                          <Checkbox
-                                            checked={field.value?.includes(permission.value)}
-                                            onCheckedChange={(checked) => {
-                                              const value = permission.value;
-                                              const currentValues = field.value || [];
-                                              const newValues = checked
-                                                ? [...currentValues, value]
-                                                : currentValues.filter((v) => v !== value);
-                                              field.onChange(newValues);
-                                            }}
-                                          />
-                                        </FormControl>
-                                        <div className="space-y-0">
-                                          <span className="text-xs font-medium block leading-tight">{permission.label}</span>
-                                          <p className="text-[9px] text-muted-foreground leading-tight">{permission.value}</p>
-                                        </div>
-                                      </FormItem>
-                                    )}
-                                  />
-                                ))}
-                            </div>
-                          </div>
-                          
-                          {/* Tasks Permissions */}
-                          <div className="bg-muted/50 rounded-lg p-2 pb-3">
-                            <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
-                              <CheckCircle className="h-3.5 w-3.5 text-primary" />
-                              Tasks
-                            </h3>
-                            <div className="grid grid-cols-2 gap-1.5">
-                              {AVAILABLE_PERMISSIONS
-                                .filter(p => ['org:task:view', 'org:task:assign', 'org:task:delete', 'org:task:edit', 'org:task:create'].includes(p.value))
-                                .map((permission) => (
-                                  <FormField
-                                    key={permission.value}
-                                    control={form.control}
-                                    name="permissions"
-                                    render={({ field }) => (
-                                      <FormItem className="flex items-start space-x-1.5">
-                                        <FormControl>
-                                          <Checkbox
-                                            checked={field.value?.includes(permission.value)}
-                                            onCheckedChange={(checked) => {
-                                              const value = permission.value;
-                                              const currentValues = field.value || [];
-                                              const newValues = checked
-                                                ? [...currentValues, value]
-                                                : currentValues.filter((v) => v !== value);
-                                              field.onChange(newValues);
-                                            }}
-                                          />
-                                        </FormControl>
-                                        <div className="space-y-0">
-                                          <span className="text-xs font-medium block leading-tight">{permission.label}</span>
-                                          <p className="text-[9px] text-muted-foreground leading-tight">{permission.value}</p>
-                                        </div>
-                                      </FormItem>
-                                    )}
-                                  />
-                                ))}
-                            </div>
+                                    )
+                                  }}
+                                />
+                              ))}
                           </div>
                         </div>
-                        <FormMessage className="text-xs xs:text-sm" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </div>
-              
-              <div className="px-4 py-4 xs:px-6 xs:py-6 border-t bg-muted/30">
-                <div className="flex justify-end">
-                  <Button type="submit" className="w-full xs:w-auto">
-                    {selectedRole ? 'Update Role' : 'Create Role'}
-                  </Button>
-                </div>
-              </div>
-            </form>
-          </Form>
+                        
+                        {/* Projects Permissions */}
+                        <div className="bg-muted/50 rounded-lg p-3">
+                          <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
+                            <FolderPlus className="h-3.5 w-3.5 text-primary" />
+                            Projects
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {AVAILABLE_PERMISSIONS
+                              .filter(p => ['org:project:delete', 'org:project:edit', 'org:project:create'].includes(p.value))
+                              .map((permission) => (
+                                <FormField
+                                  key={permission.value}
+                                  control={form.control}
+                                  name="permissions"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={permission.value}
+                                        className="flex flex-row items-start space-x-2 space-y-0 rounded-md border p-2"
+                                      >
+                                        <FormControl>
+                                          <Checkbox
+                                            checked={field.value?.includes(permission.value)}
+                                            onCheckedChange={(checked) => {
+                                              return checked
+                                                ? field.onChange([...field.value, permission.value])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) => value !== permission.value
+                                                    )
+                                                  )
+                                            }}
+                                          />
+                                        </FormControl>
+                                        <div className="leading-none">
+                                          <FormLabel className="text-xs font-normal">
+                                            {permission.label}
+                                          </FormLabel>
+                                        </div>
+                                      </FormItem>
+                                    )
+                                  }}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                        
+                        {/* Members Permissions */}
+                        <div className="bg-muted/50 rounded-lg p-3">
+                          <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
+                            <Users className="h-3.5 w-3.5 text-primary" />
+                            Members
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {AVAILABLE_PERMISSIONS
+                              .filter(p => ['org:member:view', 'org:member:delete', 'org:member:edit', 'org:member:create'].includes(p.value))
+                              .map((permission) => (
+                                <FormField
+                                  key={permission.value}
+                                  control={form.control}
+                                  name="permissions"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={permission.value}
+                                        className="flex flex-row items-start space-x-2 space-y-0 rounded-md border p-2"
+                                      >
+                                        <FormControl>
+                                          <Checkbox
+                                            checked={field.value?.includes(permission.value)}
+                                            onCheckedChange={(checked) => {
+                                              return checked
+                                                ? field.onChange([...field.value, permission.value])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) => value !== permission.value
+                                                    )
+                                                  )
+                                            }}
+                                          />
+                                        </FormControl>
+                                        <div className="leading-none">
+                                          <FormLabel className="text-xs font-normal">
+                                            {permission.label}
+                                          </FormLabel>
+                                        </div>
+                                      </FormItem>
+                                    )
+                                  }}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                        
+                        {/* Tasks Permissions */}
+                        <div className="bg-muted/50 rounded-lg p-3">
+                          <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
+                            <CheckCircle className="h-3.5 w-3.5 text-primary" />
+                            Tasks
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {AVAILABLE_PERMISSIONS
+                              .filter(p => ['org:task:view', 'org:task:assign', 'org:task:delete', 'org:task:edit', 'org:task:create'].includes(p.value))
+                              .map((permission) => (
+                                <FormField
+                                  key={permission.value}
+                                  control={form.control}
+                                  name="permissions"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={permission.value}
+                                        className="flex flex-row items-start space-x-2 space-y-0 rounded-md border p-2"
+                                      >
+                                        <FormControl>
+                                          <Checkbox
+                                            checked={field.value?.includes(permission.value)}
+                                            onCheckedChange={(checked) => {
+                                              return checked
+                                                ? field.onChange([...field.value, permission.value])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) => value !== permission.value
+                                                    )
+                                                  )
+                                            }}
+                                          />
+                                        </FormControl>
+                                        <div className="leading-none">
+                                          <FormLabel className="text-xs font-normal">
+                                            {permission.label}
+                                          </FormLabel>
+                                        </div>
+                                      </FormItem>
+                                    )
+                                  }}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                        
+                        {/* Other Permissions */}
+                        <div className="bg-muted/50 rounded-lg p-3">
+                          <h3 className="font-medium text-sm mb-2 flex items-center gap-1">
+                            <Shield className="h-3.5 w-3.5 text-primary" />
+                            Other Permissions
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {AVAILABLE_PERMISSIONS
+                              .filter(p => [
+                                'org:focus_mode:use', 
+                                'org:data:import', 
+                                'org:data:export', 
+                                'org:analytics:view'
+                              ].includes(p.value))
+                              .map((permission) => (
+                                <FormField
+                                  key={permission.value}
+                                  control={form.control}
+                                  name="permissions"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={permission.value}
+                                        className="flex flex-row items-start space-x-2 space-y-0 rounded-md border p-2"
+                                      >
+                                        <FormControl>
+                                          <Checkbox
+                                            checked={field.value?.includes(permission.value)}
+                                            onCheckedChange={(checked) => {
+                                              return checked
+                                                ? field.onChange([...field.value, permission.value])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) => value !== permission.value
+                                                    )
+                                                  )
+                                            }}
+                                          />
+                                        </FormControl>
+                                        <div className="leading-none">
+                                          <FormLabel className="text-xs font-normal">
+                                            {permission.label}
+                                          </FormLabel>
+                                        </div>
+                                      </FormItem>
+                                    )
+                                  }}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
+          </div>
+          
+          <div className="px-6 py-4 border-t mt-auto">
+            <div className="flex justify-end space-x-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setIsAddRoleOpen(false);
+                  setIsEditRoleOpen(false);
+                  form.reset();
+                }}
+                className="h-8 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="role-form"
+                className="h-8 text-xs"
+              >
+                {selectedRole ? 'Update Role' : 'Create Role'}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

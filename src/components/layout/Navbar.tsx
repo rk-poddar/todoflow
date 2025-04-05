@@ -42,7 +42,7 @@ const Navbar = () => {
 
   return (
     <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 fixed top-0 left-0 right-0 z-30 w-full">
-      <div className="flex h-16 items-center justify-between px-6 max-w-7xl mx-auto">
+      <div className="flex h-16 items-center justify-between px-3 w-full">
         {/* Left section: Logo and mobile menu */}
         <div className="flex items-center gap-2">
           {/* Only show hamburger menu if not on auth pages */}

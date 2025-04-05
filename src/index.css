@@ -160,4 +160,30 @@
     transition: all 0.2s ease;
     box-shadow: 0 0 0 2px var(--primary);
   }
+  
+  /* Calendar Task Indicators */
+  .has-tasks-indicator {
+    position: relative;
+  }
+
+  .has-tasks-indicator::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    background-color: hsl(var(--primary));
+    border-radius: 50%;
+    z-index: 2;
+  }
+
+  .rdp-day_selected.has-tasks-indicator::after {
+    background-color: hsl(var(--primary-foreground));
+  }
+  
+  .rdp-button:hover:not([disabled]):not(.rdp-day_selected).has-tasks-indicator {
+    background-color: hsl(var(--primary) / 0.15);
+  }
 }

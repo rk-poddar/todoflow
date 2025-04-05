@@ -88,7 +88,7 @@ const AnalyticsDashboard = () => {
     
     // Task status distribution data for pie chart
     const statusDistribution = [
-      { name: 'To Do', value: todoTasks.length, color: '#94a3b8' },
+      { name: 'Todo', value: todoTasks.length, color: '#94a3b8' },
       { name: 'In Progress', value: inProgressTasks.length, color: '#3b82f6' },
       { name: 'Completed', value: completedTasks.length, color: '#22c55e' },
     ];
@@ -209,8 +209,8 @@ const AnalyticsDashboard = () => {
     const inProgressProjects = projects.filter(p => 
       p.status === 'In Progress' && p.completion < 100
     ).length;
-    const onHoldProjects = projects.filter(p => 
-      p.status === 'On Hold' && p.completion < 100
+    const todoProjects = projects.filter(p => 
+      p.status === 'Todo' && p.completion < 100
     ).length;
     
     const totalProjects = projects.length;
@@ -224,15 +224,15 @@ const AnalyticsDashboard = () => {
     
     // Project status distribution data for pie chart
     const projectStatusDistribution = [
-      { name: 'In Progress', value: inProgressProjects, color: '#3b82f6' },
+      { name: 'In Progress', value: inProgressProjects, color: '#f59e0b' },
       { name: 'Completed', value: completedProjects, color: '#22c55e' },
-      { name: 'On Hold', value: onHoldProjects, color: '#f59e0b' },
+      { name: 'Todo', value: todoProjects, color: '#3b82f6' },
     ];
 
     return {
       completedProjects,
       inProgressProjects,
-      onHoldProjects,
+      todoProjects,
       totalProjects,
       projectCompletionRate,
       projectStatusDistribution
@@ -250,12 +250,12 @@ const AnalyticsDashboard = () => {
   // Chart configuration
   const chartConfig = {
     todo: {
-      label: "To Do",
-      color: "#94a3b8"
+      label: "Todo",
+      color: "#3b82f6"
     },
     inprogress: {
       label: "In Progress",
-      color: "#3b82f6"
+      color: "#f59e0b"
     },
     completed: {
       label: "Completed",
@@ -283,15 +283,15 @@ const AnalyticsDashboard = () => {
     },
     projectInProgress: {
       label: "In Progress",
-      color: "#3b82f6"
+      color: "#f59e0b"
     },
     projectCompleted: {
       label: "Completed",
       color: "#22c55e" 
     },
-    projectOnHold: {
-      label: "On Hold",
-      color: "#f59e0b"
+    projectTodo: {
+      label: "Todo",
+      color: "#3b82f6"
     }
   };
 

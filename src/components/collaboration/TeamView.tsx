@@ -7,15 +7,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { TaskProgress } from '@/components/ui/task-progress';
+import { Input } from '@/components/ui/input';
 import { TeamMember, useMemberStore } from '@/store/memberStore';
 import { Task, TaskStatus, useTaskStore } from '@/store/taskStore';
 import {
   CheckCircle,
   Plus,
+  Search,
+  Star,
   Users
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import MemberDetails from './MemberDetails';
 import MemberForm from './MemberForm';
 
@@ -31,12 +33,14 @@ const TeamView = () => {
   const [isViewMemberOpen, setIsViewMemberOpen] = useState(false);
   const [isEditMemberOpen, setIsEditMemberOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<ExtendedTeamMember | null>(null);
+  const [sortBy] = useState<'name' | 'tasks' | 'completion'>('name');
+  const [searchQuery, setSearchQuery] = useState('');
   
   const { tasks } = useTaskStore();
   const { members, addMember, updateMember } = useMemberStore();
   
   // Filter tasks that are assigned to team members
-  const teamTasks = tasks.filter(task => members.some(member => member.email === task.assignedTo));
+  const teamTasks = tasks.filter(task => task.assignedTo && members.some(member => member.email === task.assignedTo));
   const teamCompletedTasks = teamTasks.filter(task => task.status === 'completed').length;
   const completionRate = teamTasks.length > 0 ? Math.round((teamCompletedTasks / teamTasks.length) * 100) : 0;
   
@@ -98,129 +102,310 @@ const TeamView = () => {
     }
   };
 
-  // Determine overall team status based on completion rate
-  const getTeamStatus = (): TaskStatus => {
-    if (completionRate >= 75) return 'completed';
-    if (completionRate >= 25) return 'in-progress';
-    return 'todo';
-  };
+  // Sort and filter members
+  const filteredAndSortedMembers = useMemo(() => {
+    return [...membersWithRealStats]
+      .filter(member => 
+        searchQuery === '' || 
+        member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        member.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (member.role && member.role.toLowerCase().includes(searchQuery.toLowerCase()))
+      )
+      .sort((a, b) => {
+        switch (sortBy) {
+          case 'name':
+            return a.name.localeCompare(b.name);
+          case 'tasks':
+            return b.taskCount - a.taskCount;
+          case 'completion':
+            return b.completionRate - a.completionRate;
+          default:
+            return 0;
+        }
+      });
+  }, [membersWithRealStats, searchQuery, sortBy]);
 
   return (
-    <div className="space-y-3 xs:space-y-4 md:space-y-6">
-      <div className="grid grid-cols-2 gap-2 xs:gap-3 md:gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-3 xs:p-4 md:p-6 md:pb-2">
-            <CardTitle className="text-xs xs:text-sm font-medium">Team Members</CardTitle>
-            <Users className="h-3 w-3 xs:h-4 xs:w-4 text-muted-foreground" />
+    <div className="space-y-4 xs:space-y-5 md:space-y-6">
+      {/* Top stats cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+        <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-background to-muted/20 border border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4 md:p-5">
+            <CardTitle className="font-medium flex items-center gap-2 text-sm md:text-base">
+              <Users className="h-4 w-4 md:h-5 md:w-5 text-primary" />
+              Team Members
+            </CardTitle>
+            <div className="bg-primary/10 text-primary rounded-full h-8 w-8 flex items-center justify-center font-semibold text-sm">
+              {membersWithRealStats.length}
+            </div>
           </CardHeader>
-          <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
-            <div className="text-base xs:text-xl md:text-2xl font-bold">{membersWithRealStats.length}</div>
-            <p className="text-[10px] xs:text-xs text-muted-foreground">
-              {membersWithRealStats.length === 0 
-                ? "No team members yet" 
-                : "Active collaborators"}
-            </p>
+          <CardContent className="p-4 pt-0">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                {membersWithRealStats.length === 0 
+                  ? "No team members yet" 
+                  : "Active collaborators"}
+              </p>
+              {membersWithRealStats.length > 0 && (
+                <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">
+                  {membersWithRealStats.sort((a, b) => b.taskCount - a.taskCount)[0]?.name || "None"}
+                </span>
+              )}
+            </div>
           </CardContent>
         </Card>
         
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 xs:pb-2 p-3 xs:p-4 md:p-6 md:pb-2">
-            <CardTitle className="text-xs xs:text-sm font-medium">Team Completion</CardTitle>
-            <CheckCircle className="h-3 w-3 xs:h-4 xs:w-4 text-muted-foreground" />
+        <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-background to-muted/20 border border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4 md:p-5">
+            <CardTitle className="font-medium flex items-center gap-2 text-sm md:text-base">
+              <CheckCircle className="h-4 w-4 md:h-5 md:w-5 text-primary" />
+              Team Completion
+            </CardTitle>
+            <div className={`rounded-full h-8 w-8 flex items-center justify-center font-semibold text-sm
+              ${completionRate >= 75 ? 'bg-green-500/20 text-green-600' : 
+                completionRate >= 40 ? 'bg-amber-500/20 text-amber-600' : 
+                'bg-blue-500/20 text-blue-600'}`
+            }>
+              {completionRate}%
+            </div>
           </CardHeader>
-          <CardContent className="p-3 xs:p-4 md:p-6 pt-0">
-            <div className="text-base xs:text-xl md:text-2xl font-bold">{completionRate}%</div>
-            <TaskProgress status={getTeamStatus()} className="mt-1 xs:mt-2" />
-            <p className="text-[10px] xs:text-xs text-muted-foreground mt-1 xs:mt-2">
-              {tasks.length === 0 
-                ? "No tasks assigned yet" 
-                : `${teamCompletedTasks} of ${teamTasks.length} tasks completed`}
-            </p>
+          <CardContent className="p-4 pt-0">
+            <div className="flex items-center justify-between text-sm">
+              <p className="text-muted-foreground">
+                {teamTasks.length > 0 
+                  ? `${teamCompletedTasks} of ${teamTasks.length} completed` 
+                  : "No tasks assigned"}
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                  <span className="text-xs">{teamTasks.filter(t => t.status === 'todo').length}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-amber-500"></div>
+                  <span className="text-xs">{teamTasks.filter(t => t.status === 'in-progress').length}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                  <span className="text-xs">{teamTasks.filter(t => t.status === 'completed').length}</span>
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card className="overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-background to-muted/20 border border-border/50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4 md:p-5">
+            <CardTitle className="font-medium flex items-center gap-2 text-sm md:text-base py-1">
+              <Star className="h-4 w-4 md:h-5 md:w-5" />
+              Top Performer
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 pt-0">
+            {membersWithRealStats.length > 0 ? (
+              <div className="flex items-center gap-3">
+                <Avatar className="h-8 w-8 border-2 border-primary/20">
+                  <AvatarImage 
+                    src={membersWithRealStats.sort((a, b) => b.completionRate - a.completionRate)[0]?.avatar} 
+                    alt={membersWithRealStats.sort((a, b) => b.completionRate - a.completionRate)[0]?.name} 
+                  />
+                  <AvatarFallback>{membersWithRealStats.sort((a, b) => b.completionRate - a.completionRate)[0]?.initials}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="font-medium text-sm">
+                    {membersWithRealStats.sort((a, b) => b.completionRate - a.completionRate)[0]?.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {membersWithRealStats.sort((a, b) => b.completionRate - a.completionRate)[0]?.completionRate}% completion rate
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No team members yet</p>
+            )}
           </CardContent>
         </Card>
       </div>
       
-      <div className="space-y-2 xs:space-y-3 md:space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base xs:text-lg md:text-xl font-medium">Team Members</h2>
+      {/* Team members section header */}
+      <div className="flex flex-row items-center justify-between gap-3 pb-1">
+        <h2 className="text-xl font-semibold tracking-tight">Team Members</h2>
+        <div className="flex items-center">
+          {membersWithRealStats.length > 0 && (
+            <div className="relative hidden md:block w-[220px] mr-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search members..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-10 text-sm bg-muted/40 focus-visible:ring-primary/50 border-muted"
+              />
+            </div>
+          )}
           <Button 
-            size="sm" 
             onClick={() => setIsAddMemberOpen(true)}
-            className="h-7 xs:h-8 text-xs xs:text-sm"
+            className="h-10 rounded-md shadow-sm bg-primary hover:bg-primary/90 transition-colors"
+            size="sm"
           >
-            <Plus className="mr-1 xs:mr-2 h-3 w-3 xs:h-4 xs:w-4" />
-            Add Member
+            <Plus className="mr-2 h-4 w-4" />
+            <span className="sm:inline">Add Member</span>
           </Button>
         </div>
-        
-        {membersWithRealStats.length > 0 ? (
-          <div className="grid grid-cols-1 gap-2 xs:gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {membersWithRealStats.map((member) => (
-              <Card key={member.id} className="overflow-hidden">
+      </div>
+      
+      {/* Mobile search */}
+      {membersWithRealStats.length > 0 && (
+        <div className="relative mb-3 md:hidden">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search members..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 pr-4 py-3 text-sm rounded-md shadow-sm focus-visible:ring-primary/50 bg-muted/40 border-muted"
+          />
+        </div>
+      )}
+      
+      {/* Team members grid */}
+      {membersWithRealStats.length > 0 ? (
+        <div className="grid grid-cols-1 gap-3 md:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredAndSortedMembers.length > 0 ? (
+            filteredAndSortedMembers.map((member) => (
+              <Card 
+                key={member.id} 
+                className="overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-background to-muted/10 border border-border/50 group cursor-pointer"
+                onClick={() => handleViewMember(member)}
+              >
                 <CardContent className="p-0">
-                  <div className="bg-muted/30 p-3 xs:p-4 md:p-6 flex flex-col items-center">
-                    <Avatar className="h-12 w-12 xs:h-14 xs:w-14 md:h-16 md:w-16 mb-2 xs:mb-3 md:mb-4">
+                  <div className="p-4 flex items-center gap-4 relative">
+                    <div className="absolute -top-10 -left-10 w-20 h-20 rounded-full bg-primary/5 group-hover:bg-primary/10 transition-all duration-300"></div>
+                    <Avatar className="h-14 w-14 md:h-16 md:w-16 border-2 border-primary/10 ring-2 ring-background shadow-md relative">
                       <AvatarImage src={member.avatar} alt={member.name} />
-                      <AvatarFallback>{member.initials}</AvatarFallback>
+                      <AvatarFallback className="text-base">{member.initials}</AvatarFallback>
                     </Avatar>
-                    <h3 className="font-medium text-center text-sm xs:text-base">{member.name}</h3>
-                    <p className="text-xs text-muted-foreground text-center">{member.role}</p>
-                  </div>
-                  <div className="p-3 xs:p-4 space-y-2 xs:space-y-3">
-                    <div className="flex items-center justify-between text-xs xs:text-sm">
-                      <span className="text-muted-foreground">Tasks</span>
-                      <span className="font-medium">{member.taskCount}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-base md:text-lg truncate">{member.name}</h3>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{member.role || 'Team Member'}</p>
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-xs xs:text-sm">
-                        <span className="text-muted-foreground">Completion</span>
+                  </div>
+                  
+                  <div className="border-t border-border/50 p-4 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-muted/20 rounded-md p-3 flex flex-col items-center justify-center group-hover:bg-muted/30 transition-colors">
+                        <p className="text-sm font-medium">{member.taskCount}</p>
+                        <p className="text-xs text-muted-foreground">Tasks</p>
+                      </div>
+                      <div className="bg-muted/20 rounded-md p-3 flex flex-col items-center justify-center group-hover:bg-muted/30 transition-colors">
+                        <div className="flex items-center gap-1">
+                          <p className="text-sm font-medium">{member.completionRate}%</p>
+                        </div>
+                        <p className="text-xs text-muted-foreground">Completion</p>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-muted/10 p-2 rounded-md">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Progress</span>
                         <span className="font-medium">{member.completionRate}%</span>
                       </div>
-                      <TaskProgress 
-                        status={member.completionRate >= 100 ? 'completed' : member.completionRate > 0 ? 'in-progress' : 'todo'} 
-                      />
                     </div>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="w-full mt-1 xs:mt-2 h-7 xs:h-8 text-xs xs:text-sm"
-                      onClick={() => handleViewMember(member)}
-                    >
-                      View Details
-                    </Button>
+                    
+                    <div className="flex gap-2 pt-1">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 h-9 text-xs font-medium border-primary/20 hover:bg-primary/5 transition-colors"
+                        onClick={() => handleViewMember(member)}
+                      >
+                        Details
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 h-9 text-xs font-medium border-primary/20 hover:bg-primary/5 transition-colors"
+                        onClick={(e) => {
+                          setSelectedMember(member);
+                          setIsEditMemberOpen(true);
+                          e.stopPropagation(); 
+                        }}
+                      >
+                        Edit
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
-            ))}
-          </div>
-        ) : (
-          <Card className="p-4 xs:p-5 md:p-6 flex flex-col items-center justify-center text-center h-40 xs:h-50 md:h-60">
-            <Users className="h-8 w-8 xs:h-10 xs:w-10 md:h-12 md:w-12 text-muted-foreground/60 mb-2 xs:mb-3 md:mb-4" />
-            <h3 className="text-base xs:text-lg font-medium mb-1 xs:mb-2">No Team Members Yet</h3>
-            <p className="text-xs xs:text-sm text-muted-foreground mb-2 xs:mb-3 md:mb-4 max-w-md">
+            ))
+          ) : (
+            <Card className="col-span-full p-5 md:p-6 bg-muted/5 border border-border/50">
+              <div className="flex flex-col items-center justify-center text-center">
+                <div className="bg-muted/30 p-3 rounded-full mb-3">
+                  <Search className="h-6 w-6 text-muted-foreground/70" />
+                </div>
+                <h3 className="text-lg font-medium mb-1">No Results Found</h3>
+                <p className="text-sm text-muted-foreground max-w-md">
+                  No team members match your search. Try adjusting your search criteria.
+                </p>
+              </div>
+            </Card>
+          )}
+        </div>
+      ) : (
+        <Card className="p-6 md:p-8 border border-border/50 bg-muted/5">
+          <div className="flex flex-col items-center justify-center text-center max-w-md mx-auto">
+            <div className="bg-primary/10 p-4 rounded-full mb-4">
+              <Users className="h-8 w-8 text-primary/80" />
+            </div>
+            <h3 className="text-xl font-medium mb-2">No Team Members Yet</h3>
+            <p className="text-sm text-muted-foreground mb-4">
               Your team is empty. Add your first team member to start collaborating and assigning tasks.
             </p>
             <Button 
               onClick={() => setIsAddMemberOpen(true)}
-              className="h-7 xs:h-8 text-xs xs:text-sm"
+              className="bg-primary hover:bg-primary/90 transition-colors shadow-sm"
             >
-              <Plus className="mr-1 xs:mr-2 h-3 w-3 xs:h-4 xs:w-4" />
+              <Plus className="mr-2 h-4 w-4" />
               Add Your First Team Member
             </Button>
-          </Card>
-        )}
-      </div>
+          </div>
+        </Card>
+      )}
       
       {/* Add Member Dialog */}
       <Dialog open={isAddMemberOpen} onOpenChange={setIsAddMemberOpen}>
-        <DialogContent className="sm:max-w-[550px] max-w-[95vw] p-3 xs:p-4 md:p-6">
-          <DialogHeader className="space-y-1">
-            <DialogTitle className="text-base xs:text-lg">Add Team Member</DialogTitle>
+        <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-0 overflow-hidden flex flex-col max-h-[90vh]">
+          <DialogHeader className="px-6 pt-6 pb-3 border-b">
+            <DialogTitle className="text-lg">Add Team Member</DialogTitle>
           </DialogHeader>
-          <MemberForm 
-            onComplete={handleAddMember} 
-            onCancel={() => setIsAddMemberOpen(false)} 
-          />
+          <div className="px-6 py-4 overflow-y-auto flex-1">
+            <MemberForm 
+              onComplete={handleAddMember} 
+              onCancel={() => setIsAddMemberOpen(false)}
+              hideButtons={true}
+              formId="add-team-member-form"
+            />
+          </div>
+          <div className="px-6 py-4 border-t mt-auto">
+            <div className="flex justify-end space-x-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsAddMemberOpen(false)}
+                className="h-8 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="add-team-member-form"
+                className="h-8 text-xs"
+              >
+                Add Member
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
       
@@ -237,15 +422,38 @@ const TeamView = () => {
       {/* Edit Member Dialog */}
       {selectedMember && (
         <Dialog open={isEditMemberOpen} onOpenChange={setIsEditMemberOpen}>
-          <DialogContent className="sm:max-w-[550px] max-w-[95vw] p-3 xs:p-4 md:p-6">
-            <DialogHeader className="space-y-1">
-              <DialogTitle className="text-base xs:text-lg">Edit Team Member</DialogTitle>
+          <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-0 overflow-hidden flex flex-col max-h-[90vh]">
+            <DialogHeader className="px-6 pt-6 pb-3 border-b">
+              <DialogTitle className="text-lg">Edit Team Member</DialogTitle>
             </DialogHeader>
-            <MemberForm 
-              initialValues={selectedMember}
-              onComplete={handleUpdateMember} 
-              onCancel={() => setIsEditMemberOpen(false)} 
-            />
+            <div className="px-6 py-4 overflow-y-auto flex-1">
+              <MemberForm 
+                initialValues={selectedMember}
+                onComplete={handleUpdateMember} 
+                onCancel={() => setIsEditMemberOpen(false)}
+                hideButtons={true}
+                formId="edit-team-member-form"
+              />
+            </div>
+            <div className="px-6 py-4 border-t mt-auto">
+              <div className="flex justify-end space-x-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsEditMemberOpen(false)}
+                  className="h-8 text-xs"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  form="edit-team-member-form"
+                  className="h-8 text-xs"
+                >
+                  Update Member
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       )}

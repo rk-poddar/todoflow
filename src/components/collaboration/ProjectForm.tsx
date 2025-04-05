@@ -43,8 +43,7 @@ const projectFormSchema = z.object({
     message: 'Project name must be at least 2 characters.',
   }),
   description: z.string().optional(),
-  status: z.enum(['In Progress', 'On Hold', 'Completed']),
-  completion: z.number().min(0).max(100),
+  status: z.enum(['Todo', 'In Progress', 'Completed']),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
   teamMembers: z.array(z.string()).optional(),
@@ -65,9 +64,19 @@ interface ProjectFormProps {
   project?: Project;
   onSubmit: (data: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onCancel: () => void;
+  compact?: boolean;
+  hideButtons?: boolean;
+  formId?: string;
 }
 
-export default function ProjectForm({ project, onSubmit, onCancel }: ProjectFormProps) {
+export default function ProjectForm({ 
+  project, 
+  onSubmit, 
+  onCancel, 
+  compact = false, 
+  hideButtons = false,
+  formId = "add-project-form"
+}: ProjectFormProps) {
   const { members } = useMemberStore();
   
   // Filter out any team member IDs that don't exist in the current members list
@@ -80,7 +89,6 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
         name: project.name,
         description: project.description || '',
         status: project.status,
-        completion: project.completion,
         startDate: project.startDate ? new Date(project.startDate) : undefined,
         endDate: project.endDate ? new Date(project.endDate) : undefined,
         teamMembers: validTeamMembers,
@@ -88,8 +96,7 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
     : {
         name: '',
         description: '',
-        status: 'In Progress',
-        completion: 0,
+        status: 'Todo',
         startDate: undefined,
         endDate: undefined,
         teamMembers: [],
@@ -105,7 +112,7 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
       name: data.name,
       description: data.description,
       status: data.status as ProjectStatus,
-      completion: data.completion,
+      completion: project?.completion || 0,
       startDate: data.startDate,
       endDate: data.endDate,
       teamMembers: data.teamMembers || [],
@@ -114,7 +121,14 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 xs:space-y-5 md:space-y-6 pt-1 xs:pt-2">
+      <form 
+        id={formId}
+        onSubmit={form.handleSubmit(handleSubmit)} 
+        className={cn(
+          "pt-1", 
+          compact ? "space-y-3" : "space-y-4 xs:space-y-5 md:space-y-6 pt-1 xs:pt-2"
+        )}
+      >
         <FormField
           control={form.control}
           name="name"
@@ -168,8 +182,8 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
+                    <SelectItem value="Todo" className="text-xs md:text-sm">Todo</SelectItem>
                     <SelectItem value="In Progress" className="text-xs md:text-sm">In Progress</SelectItem>
-                    <SelectItem value="On Hold" className="text-xs md:text-sm">On Hold</SelectItem>
                     <SelectItem value="Completed" className="text-xs md:text-sm">Completed</SelectItem>
                   </SelectContent>
                 </Select>
@@ -178,29 +192,17 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
             )}
           />
           
-          <FormField
-            control={form.control}
-            name="completion"
-            render={({ field }) => (
-              <FormItem className="space-y-1 xs:space-y-2">
-                <FormLabel className="text-xs md:text-sm">Completion (%)</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min="0"
-                    max="100"
-                    placeholder="Completion percentage"
-                    className="h-8 xs:h-9 text-xs md:text-sm"
-                    {...field}
-                    onChange={(e) =>
-                      field.onChange(Number(e.target.value))
-                    }
-                  />
-                </FormControl>
-                <FormMessage className="text-[10px] xs:text-xs" />
-              </FormItem>
-            )}
-          />
+          <div className="space-y-1 xs:space-y-2">
+            <FormLabel className="text-xs md:text-sm">Completion (%)</FormLabel>
+            <div className="p-2 border rounded-md bg-muted/30 h-8 xs:h-9 flex items-center">
+              <span className="text-xs md:text-sm text-muted-foreground">
+                {project ? `${project.completion}%` : "0%"} - Auto-calculated from tasks
+              </span>
+            </div>
+            <div className="text-[10px] xs:text-xs text-muted-foreground">
+              Completion percentage is automatically calculated based on tasks associated with this project.
+            </div>
+          </div>
         </div>
         
         <div className="grid grid-cols-1 gap-4 xs:gap-5 md:gap-6 xs:grid-cols-2">
@@ -358,22 +360,28 @@ export default function ProjectForm({ project, onSubmit, onCancel }: ProjectForm
           )}
         />
         
-        <div className="flex justify-between gap-2 pt-2 xs:pt-3 md:pt-4">
-          <Button 
-            variant="outline" 
-            type="button" 
-            onClick={onCancel}
-            className="h-7 xs:h-8 text-xs xs:text-sm"
-          >
-            Cancel
-          </Button>
-          <Button 
-            type="submit"
-            className="h-7 xs:h-8 text-xs xs:text-sm"
-          >
-            {project ? 'Update Project' : 'Create Project'}
-          </Button>
-        </div>
+        {!hideButtons && (
+          <div className="flex justify-end space-x-2 pt-2">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onCancel} 
+              className={cn(
+                compact ? "h-8 text-xs" : "h-9 xs:h-10 text-xs xs:text-sm"
+              )}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit"
+              className={cn(
+                compact ? "h-8 text-xs" : "h-9 xs:h-10 text-xs xs:text-sm"
+              )}
+            >
+              {project ? 'Update Project' : 'Create Project'}
+            </Button>
+          </div>
+        )}
       </form>
     </Form>
   );

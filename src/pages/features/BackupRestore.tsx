@@ -251,7 +251,7 @@ const BackupRestore = () => {
               id: project.id,
               name: project.name,
               description: project.description || undefined,
-              status: project.status as 'In Progress' | 'On Hold' | 'Completed',
+              status: project.status as 'Todo' | 'In Progress' | 'Completed',
               completion: parseInt(project.completion),
               startDate: project.startDate ? new Date(project.startDate) : undefined,
               endDate: project.endDate ? new Date(project.endDate) : undefined,
@@ -359,7 +359,7 @@ const BackupRestore = () => {
               typeof p.id === 'string' &&
               typeof p.name === 'string' &&
               typeof p.status === 'string' &&
-              ['In Progress', 'On Hold', 'Completed'].includes(p.status) &&
+              ['Todo', 'In Progress', 'Completed'].includes(p.status) &&
               typeof p.completion === 'number' &&
               typeof p.createdAt === 'string' &&
               typeof p.updatedAt === 'string' &&
@@ -486,7 +486,7 @@ const BackupRestore = () => {
                     <p className="text-sm text-muted-foreground">Required columns:</p>
                     <ul className="text-sm text-muted-foreground list-disc list-inside mt-1">
                       <li>id, name, description, status, completion, startDate, endDate, createdAt, updatedAt, teamMembers</li>
-                      <li>status must be: In Progress, On Hold, or Completed</li>
+                      <li>status must be: Todo, In Progress, or Completed</li>
                       <li>teamMembers should be semicolon-separated member IDs</li>
                     </ul>
                   </div>

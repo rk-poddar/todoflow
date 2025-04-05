@@ -6,6 +6,7 @@ import { produce } from 'immer';
 import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useProjectStore } from './projectStore';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
 export type TaskStatus = 'todo' | 'in-progress' | 'completed';
@@ -24,6 +25,7 @@ export interface Task {
   position: number;
   focusSessions?: FocusSession[];
   completed: boolean;
+  projectId?: string;
 }
 
 export interface FocusSession {
@@ -64,6 +66,9 @@ export const useTaskStore = create<TaskStore>()(
         notificationService.startChecking(tasks);
         // Sync tasks with Meilisearch
         SearchService.addDocuments('TASKS', tasks);
+        // Update project completion percentages
+        const updateProjectCompletion = useProjectStore.getState().updateProjectCompletionFromTasks;
+        updateProjectCompletion(tasks);
       },
       
       addTask: (taskData) => {
@@ -83,13 +88,17 @@ export const useTaskStore = create<TaskStore>()(
           priority: taskData.priority || 'medium',
         };
         
-        set((state) => ({
-          tasks: [...state.tasks, task],
-        }));
+        const newTasks = [...tasks, task];
+        
+        set(() => ({ tasks: newTasks }));
+        
         // Start checking notifications with updated tasks
-        notificationService.startChecking(get().tasks);
+        notificationService.startChecking(newTasks);
         // Sync new task with Meilisearch
         SearchService.addDocuments('TASKS', [task]);
+        // Update project completion percentages
+        const updateProjectCompletion = useProjectStore.getState().updateProjectCompletionFromTasks;
+        updateProjectCompletion(newTasks);
       },
       
       updateTask: (id, updatedTask) => {
@@ -105,28 +114,37 @@ export const useTaskStore = create<TaskStore>()(
           updatedTask.position = highestPosition + 1;
         }
         
-        set((state) => ({
-          tasks: state.tasks.map((task) =>
-            task.id === id
-              ? { ...task, ...updatedTask, updatedAt: new Date() }
-              : task
-          ),
-        }));
+        const updatedTasks = tasks.map((task) =>
+          task.id === id
+            ? { ...task, ...updatedTask, updatedAt: new Date() }
+            : task
+        );
+        
+        set(() => ({ tasks: updatedTasks }));
+        
         // Start checking notifications with updated tasks
-        notificationService.startChecking(get().tasks);
+        notificationService.startChecking(updatedTasks);
         // Sync updated task with Meilisearch
         const updatedTaskWithId = { ...updatedTask, id };
         SearchService.updateDocuments('TASKS', [updatedTaskWithId]);
+        // Update project completion percentages
+        const updateProjectCompletion = useProjectStore.getState().updateProjectCompletionFromTasks;
+        updateProjectCompletion(updatedTasks);
       },
       
       deleteTask: (id) => {
-        set((state) => ({
-          tasks: state.tasks.filter((task) => task.id !== id),
-        }));
+        const { tasks } = get();
+        const updatedTasks = tasks.filter((task) => task.id !== id);
+        
+        set(() => ({ tasks: updatedTasks }));
+        
         // Start checking notifications with updated tasks
-        notificationService.startChecking(get().tasks);
+        notificationService.startChecking(updatedTasks);
         // Sync deleted task with Meilisearch
         SearchService.deleteDocuments('TASKS', [id]);
+        // Update project completion percentages
+        const updateProjectCompletion = useProjectStore.getState().updateProjectCompletionFromTasks;
+        updateProjectCompletion(updatedTasks);
       },
       
       completeTask: (id) => {
@@ -172,6 +190,9 @@ export const useTaskStore = create<TaskStore>()(
         }
         // Start checking notifications with updated tasks
         notificationService.startChecking(get().tasks);
+        // After updating the task status, update project completion
+        const updateProjectCompletion = useProjectStore.getState().updateProjectCompletionFromTasks;
+        updateProjectCompletion(get().tasks);
       },
       
       reorderTasks: (activeId, overId) => {
@@ -441,7 +462,7 @@ export const useTaskStore = create<TaskStore>()(
       },
     }),
     {
-      name: 'tasks-storage',
+      name: 'task-storage',
     }
   )
 );

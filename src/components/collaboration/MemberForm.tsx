@@ -40,9 +40,17 @@ interface MemberFormProps {
   onComplete: (member: Omit<TeamMember, 'id' | 'createdAt' | 'status' | 'lastActive'>) => void;
   onCancel: () => void;
   initialValues?: Partial<TeamMember>;
+  hideButtons?: boolean;
+  formId?: string;
 }
 
-export default function MemberForm({ onComplete, onCancel, initialValues = {} }: MemberFormProps) {
+export default function MemberForm({ 
+  onComplete, 
+  onCancel, 
+  initialValues = {},
+  hideButtons = false,
+  formId
+}: MemberFormProps) {
   const isEditMode = Boolean(initialValues.id);
 
   const defaultValues: Partial<MemberFormValues> = {
@@ -79,7 +87,7 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 xs:space-y-5 md:space-y-6">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 xs:space-y-5 md:space-y-6" id={formId}>
         <FormField
           control={form.control}
           name="name"
@@ -186,22 +194,24 @@ export default function MemberForm({ onComplete, onCancel, initialValues = {} }:
           )}
         />
         
-        <div className="flex justify-between gap-2 pt-2 xs:pt-3 md:pt-4">
-          <Button 
-            variant="outline" 
-            type="button" 
-            onClick={onCancel}
-            className="h-7 xs:h-8 text-xs xs:text-sm"
-          >
-            Cancel
-          </Button>
-          <Button 
-            type="submit"
-            className="h-7 xs:h-8 text-xs xs:text-sm"
-          >
-            {isEditMode ? 'Update Member' : 'Add Member'}
-          </Button>
-        </div>
+        {!hideButtons && (
+          <div className="flex justify-between gap-2 pt-2 xs:pt-3 md:pt-4">
+            <Button 
+              variant="outline" 
+              type="button" 
+              onClick={onCancel}
+              className="h-7 xs:h-8 text-xs xs:text-sm"
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit"
+              className="h-7 xs:h-8 text-xs xs:text-sm"
+            >
+              {isEditMode ? 'Update Member' : 'Add Member'}
+            </Button>
+          </div>
+        )}
       </form>
     </Form>
   );

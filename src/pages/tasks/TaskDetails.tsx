@@ -104,7 +104,7 @@ export default function TaskDetails() {
                   </CardTitle>
                   <div className="flex flex-wrap items-center gap-2 text-xs xs:text-sm">
                     <span className={`px-1.5 xs:px-2 py-0.5 xs:py-1 rounded-full ${getStatusColor(task.status)}`}>
-                      {task.status === 'todo' ? 'To Do' : task.status}
+                      {task.status === 'todo' ? 'Todo' : task.status}
                     </span>
                     <span className={`flex items-center gap-1 ${getPriorityColor(task.priority)}`}>
                       <Flag className="h-3 w-3 xs:h-4 xs:w-4" />

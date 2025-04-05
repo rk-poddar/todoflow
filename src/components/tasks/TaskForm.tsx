@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { useMemberStore } from '@/store/memberStore';
+import { useProjectStore } from '@/store/projectStore';
 import { Task } from '@/store/taskStore';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
@@ -32,15 +34,14 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 
 const taskFormSchema = z.object({
-  title: z.string().min(2, {
-    message: 'Title must be at least 2 characters.',
-  }),
+  title: z.string().min(1, 'Title is required'),
   description: z.string().optional(),
-  status: z.enum(['todo', 'in-progress', 'completed']),
-  priority: z.enum(['low', 'medium', 'high']),
+  status: z.enum(['todo', 'in-progress', 'completed'] as const),
+  priority: z.enum(['low', 'medium', 'high'] as const),
   dueDate: z.date().optional(),
+  tags: z.array(z.string()).optional(),
   assignedTo: z.string().optional(),
-  tags: z.array(z.string()).default([]),
+  projectId: z.string().optional(),
 });
 
 type TaskFormValues = z.infer<typeof taskFormSchema>;
@@ -49,9 +50,19 @@ interface TaskFormProps {
   onComplete: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onCancel?: () => void;
   initialValues?: Partial<Task>;
+  compact?: boolean;
+  hideButtons?: boolean;
+  formId?: string;
 }
 
-export default function TaskForm({ onComplete, onCancel, initialValues = {} }: TaskFormProps) {
+export default function TaskForm({ 
+  onComplete, 
+  onCancel, 
+  initialValues = {}, 
+  compact = false,
+  hideButtons = false,
+  formId = "task-form"
+}: TaskFormProps) {
   const isEditMode = Boolean(initialValues.id);
   
   const defaultValues: Partial<TaskFormValues> = {
@@ -60,8 +71,9 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
     status: initialValues.status || 'todo',
     priority: initialValues.priority || 'medium',
     dueDate: initialValues.dueDate ? new Date(initialValues.dueDate) : undefined,
-    assignedTo: initialValues.assignedTo || '',
+    assignedTo: initialValues.assignedTo || 'unassigned',
     tags: initialValues.tags || [],
+    projectId: initialValues.projectId || 'none',
   };
   
   const form = useForm<TaskFormValues>({
@@ -90,18 +102,41 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
     );
   };
   
+  const { projects } = useProjectStore();
+  const { members } = useMemberStore();
+  
   function handleSubmit(data: TaskFormValues) {
-    onComplete({
-      title: data.title,
-      description: data.description,
-      status: data.status,
-      priority: data.priority,
-      dueDate: data.dueDate,
-      assignedTo: data.assignedTo,
-      tags: data.tags,
-      position: 0,
-      completed: false,
-    });
+    // When editing, preserve fields not in the form
+    if (isEditMode) {
+      onComplete({
+        ...initialValues, // Keep existing values
+        title: data.title,
+        description: data.description,
+        status: data.status,
+        priority: data.priority || 'medium',
+        dueDate: data.dueDate,
+        tags: tags,
+        assignedTo: data.assignedTo === 'unassigned' ? undefined : data.assignedTo,
+        projectId: data.projectId === 'none' ? undefined : data.projectId,
+        // Preserve position and completed state
+        position: initialValues.position || 0,
+        completed: initialValues.completed || false,
+      });
+    } else {
+      // For new tasks
+      onComplete({
+        title: data.title,
+        description: data.description,
+        status: data.status,
+        priority: data.priority || 'medium',
+        dueDate: data.dueDate,
+        tags: tags,
+        assignedTo: data.assignedTo === 'unassigned' ? undefined : data.assignedTo,
+        projectId: data.projectId === 'none' ? undefined : data.projectId,
+        position: 0,
+        completed: false,
+      });
+    }
   }
 
   const handleCancel = () => {
@@ -113,15 +148,19 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6 pt-2">
+      <form 
+        id={formId}
+        onSubmit={form.handleSubmit(handleSubmit)} 
+        className={cn("pt-2", compact ? "space-y-3" : "space-y-6")}
+      >
         <FormField
           control={form.control}
           name="title"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title</FormLabel>
+            <FormItem className={compact ? "space-y-1.5" : ""}>
+              <FormLabel className={compact ? "text-sm" : ""}>Title</FormLabel>
               <FormControl>
-                <Input placeholder="Task title" {...field} />
+                <Input placeholder="Task title" {...field} className={compact ? "h-8" : ""} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -132,12 +171,12 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
           control={form.control}
           name="description"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>Description</FormLabel>
+            <FormItem className={compact ? "space-y-1.5" : ""}>
+              <FormLabel className={compact ? "text-sm" : ""}>Description</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Task description (optional)"
-                  className="resize-none"
+                  className={cn("resize-none", compact ? "h-16 text-sm" : "")}
                   {...field}
                 />
               </FormControl>
@@ -146,24 +185,24 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
           )}
         />
         
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className={cn("grid grid-cols-1 gap-6 md:grid-cols-2", compact ? "gap-3" : "gap-6")}>
           <FormField
             control={form.control}
             name="status"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Status</FormLabel>
+              <FormItem className={compact ? "space-y-1.5" : ""}>
+                <FormLabel className={compact ? "text-sm" : ""}>Status</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                 >
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className={compact ? "h-8 text-sm" : ""}>
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="todo">To Do</SelectItem>
+                    <SelectItem value="todo">Todo</SelectItem>
                     <SelectItem value="in-progress">In Progress</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
                   </SelectContent>
@@ -177,14 +216,14 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
             control={form.control}
             name="priority"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Priority</FormLabel>
+              <FormItem className={compact ? "space-y-1.5" : ""}>
+                <FormLabel className={compact ? "text-sm" : ""}>Priority</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                 >
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className={compact ? "h-8 text-sm" : ""}>
                       <SelectValue placeholder="Select priority" />
                     </SelectTrigger>
                   </FormControl>
@@ -198,14 +237,73 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
               </FormItem>
             )}
           />
+          
+          <FormField
+            control={form.control}
+            name="projectId"
+            render={({ field }) => (
+              <FormItem className={compact ? "space-y-1.5" : ""}>
+                <FormLabel className={compact ? "text-sm" : ""}>Project</FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  disabled={!!initialValues.projectId}
+                >
+                  <FormControl>
+                    <SelectTrigger className={compact ? "h-8 text-sm" : ""}>
+                      <SelectValue placeholder="Select a project (optional)" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="none">No Project</SelectItem>
+                    {projects.map(project => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          <FormField
+            control={form.control}
+            name="assignedTo"
+            render={({ field }) => (
+              <FormItem className={compact ? "space-y-1.5" : ""}>
+                <FormLabel className={compact ? "text-sm" : ""}>Assigned To</FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
+                  <FormControl>
+                    <SelectTrigger className={compact ? "h-8 text-sm" : ""}>
+                      <SelectValue placeholder="Assign to team member (optional)" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="unassigned">Unassigned</SelectItem>
+                    {members.map(member => (
+                      <SelectItem key={member.id} value={member.email}>
+                        {member.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
         
         <FormField
           control={form.control}
           name="dueDate"
           render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel>Due Date</FormLabel>
+            <FormItem className={compact ? "space-y-1.5" : "flex flex-col"}>
+              <FormLabel className={compact ? "text-sm" : ""}>Due Date</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -213,7 +311,8 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
                       variant={"outline"}
                       className={cn(
                         "w-full pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
+                        !field.value && "text-muted-foreground",
+                        compact ? "h-8 text-sm" : ""
                       )}
                     >
                       {field.value ? (
@@ -239,21 +338,21 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
           )}
         />
         
-        <FormItem>
-          <FormLabel>Tags</FormLabel>
-          <div className="flex flex-wrap gap-1 mb-2">
+        <FormItem className={compact ? "space-y-1.5" : ""}>
+          <FormLabel className={compact ? "text-sm" : ""}>Tags</FormLabel>
+          <div className={cn("flex flex-wrap gap-1 mb-2", compact ? "gap-1" : "gap-1 mb-2")}>
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center rounded-full bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground"
+                className={cn("inline-flex items-center rounded-full bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground", compact ? "text-sm" : "")}
               >
                 {tag}
                 <button
                   type="button"
-                  className="ml-1 text-xs font-medium hover:text-destructive"
+                  className={cn("ml-1 text-xs font-medium hover:text-destructive", compact ? "text-sm" : "")}
                   onClick={() => removeTag(tag)}
                 >
-                  <X className="h-3 w-3" />
+                  <X className={cn("h-3 w-3", compact ? "h-4 w-4" : "")} />
                 </button>
               </span>
             ))}
@@ -264,36 +363,22 @@ export default function TaskForm({ onComplete, onCancel, initialValues = {} }: T
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKeyDown}
               placeholder="Type tag and press Enter"
+              className={compact ? "h-8" : ""}
             />
           </FormControl>
           <FormMessage />
         </FormItem>
         
-        <FormField
-          control={form.control}
-          name="assignedTo"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Assigned To</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder="Username or email (optional)"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        
-        <div className="flex justify-between space-x-2 pt-4">
-          <Button variant="outline" type="button" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button type="submit">
-            {isEditMode ? 'Update Task' : 'Create Task'}
-          </Button>
-        </div>
+        {!hideButtons && (
+          <div className={cn("flex justify-between space-x-2 pt-4", compact ? "space-x-1" : "space-x-2 pt-4")}>
+            <Button variant="outline" type="button" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button type="submit">
+              {isEditMode ? 'Update Task' : 'Create Task'}
+            </Button>
+          </div>
+        )}
       </form>
     </Form>
   );

@@ -23,6 +23,18 @@ interface TaskListProps {
   title: string;
   emptyMessage?: string;
   tasks?: Task[];
+  projectId?: string;
+  filterProps?: {
+    priorityFilter: TaskPriority[];
+    assigneeFilter: string[];
+    sortOption: string;
+    sortDirection: 'asc' | 'desc';
+  };
+  hideControls?: boolean;
+  selectionProps?: {
+    selectedTasks: string[];
+    onSelectTask: (id: string) => void;
+  };
 }
 
 const TaskList: React.FC<TaskListProps> = ({
@@ -30,18 +42,28 @@ const TaskList: React.FC<TaskListProps> = ({
   title,
   emptyMessage = 'No tasks yet.',
   tasks: customTasks,
+  projectId,
+  filterProps,
+  hideControls = false,
+  selectionProps,
 }) => {
   const { tasks: storeTasks, addTask, reorderTasks } = useTaskStore();
   const { searchResults, isSearching, searchQuery } = useSearch();
   const [isFormOpen, setIsFormOpen] = useState(false);
   
   // Filtering and sorting state
-  const [priorityFilter, setPriorityFilter] = useState<TaskPriority[]>([]);
-  const [assigneeFilter, setAssigneeFilter] = useState<string[]>([]);
-  const [sortOption, setSortOption] = useState<string>('position'); // Default to position for reordering
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [localPriorityFilter, setLocalPriorityFilter] = useState<TaskPriority[]>([]);
+  const [localAssigneeFilter, setLocalAssigneeFilter] = useState<string[]>([]);
+  const [localSortOption, setLocalSortOption] = useState<string>('position');
+  const [localSortDirection, setLocalSortDirection] = useState<'asc' | 'desc'>('asc');
   const [isDragging, setIsDragging] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+
+  // Use external filter props if provided
+  const priorityFilter = filterProps?.priorityFilter || localPriorityFilter;
+  const assigneeFilter = filterProps?.assigneeFilter || localAssigneeFilter;
+  const sortOption = filterProps?.sortOption || localSortOption;
+  const sortDirection = filterProps?.sortDirection || localSortDirection;
 
   // Drag and drop setup
   const sensors = useSensors(
@@ -58,6 +80,11 @@ const TaskList: React.FC<TaskListProps> = ({
   // Apply status filter if provided and no custom tasks
   if (status && !customTasks) {
     displayTasks = displayTasks.filter((task) => task.status === status);
+  }
+
+  // Apply project filter if provided
+  if (projectId && !customTasks) {
+    displayTasks = displayTasks.filter((task) => task.projectId === projectId);
   }
 
   // Apply priority filter
@@ -111,7 +138,12 @@ const TaskList: React.FC<TaskListProps> = ({
   
   // Add the task to the store and close the form
   const handleTaskComplete = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
-    addTask(taskData);
+    // If projectId is provided, ensure it's included in the new task
+    const newTaskData = projectId 
+      ? { ...taskData, projectId }
+      : taskData;
+      
+    addTask(newTaskData);
     setIsFormOpen(false);
   };
 
@@ -119,7 +151,7 @@ const TaskList: React.FC<TaskListProps> = ({
   const handleDragStart = (event: DragStartEvent) => {
     // If not already in position sort mode, switch to it when dragging
     if (sortOption !== 'position') {
-      setSortOption('position');
+      setLocalSortOption('position');
     }
     setActiveId(event.active.id as string);
     setIsDragging(true);
@@ -185,7 +217,8 @@ const TaskList: React.FC<TaskListProps> = ({
 
   // Toggle a priority in the filter
   const togglePriorityFilter = (priority: TaskPriority) => {
-    setPriorityFilter(prev => 
+    if (filterProps) return; // Don't update if we're using external filters
+    setLocalPriorityFilter(prev => 
       prev.includes(priority) 
         ? prev.filter(p => p !== priority) 
         : [...prev, priority]
@@ -194,7 +227,8 @@ const TaskList: React.FC<TaskListProps> = ({
 
   // Toggle an assignee in the filter
   const toggleAssigneeFilter = (assignee: string) => {
-    setAssigneeFilter(prev => 
+    if (filterProps) return; // Don't update if we're using external filters
+    setLocalAssigneeFilter(prev => 
       prev.includes(assignee) 
         ? prev.filter(a => a !== assignee) 
         : [...prev, assignee]
@@ -203,13 +237,20 @@ const TaskList: React.FC<TaskListProps> = ({
 
   // Toggle sort direction
   const toggleSortDirection = () => {
-    setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
+    if (filterProps) return; // Don't update if we're using external filters
+    setLocalSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
+  };
+
+  // Set sort option
+  const setSortOption = (option: string) => {
+    if (filterProps) return; // Don't update if we're using external filters
+    setLocalSortOption(option);
   };
   
   // Reset to position sorting when filters are cleared
   useEffect(() => {
     if (priorityFilter.length === 0 && assigneeFilter.length === 0 && !isSearching) {
-      setSortOption('position');
+      setLocalSortOption('position');
     }
   }, [priorityFilter, assigneeFilter, isSearching]);
 
@@ -218,195 +259,201 @@ const TaskList: React.FC<TaskListProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2">
-        <h2 className="text-lg font-medium line-clamp-1">{title}</h2>
-        <div className="flex items-center gap-2 flex-wrap xs:flex-nowrap">
-          {/* Filter dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
-                <Filter size={14} />
-                <span>Filter</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64 p-2">
-              <div className="mb-3">
-                <DropdownMenuLabel className="text-sm font-semibold px-2 py-1 mb-1">Priority</DropdownMenuLabel>
-                <div className="space-y-1">
-                  <DropdownMenuCheckboxItem
-                    checked={priorityFilter.includes('high')}
-                    onCheckedChange={() => togglePriorityFilter('high')}
-                    className="rounded hover:bg-muted"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-red-500"></span>
-                      High
-                    </span>
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuCheckboxItem
-                    checked={priorityFilter.includes('medium')}
-                    onCheckedChange={() => togglePriorityFilter('medium')}
-                    className="rounded hover:bg-muted"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-yellow-500"></span>
-                      Medium
-                    </span>
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuCheckboxItem
-                    checked={priorityFilter.includes('low')}
-                    onCheckedChange={() => togglePriorityFilter('low')}
-                    className="rounded hover:bg-muted"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-blue-500"></span>
-                      Low
-                    </span>
-                  </DropdownMenuCheckboxItem>
-                </div>
-              </div>
-              
-              {uniqueAssignees.length > 0 && (
-                <>
-                  <DropdownMenuSeparator className="my-2" />
-                  <div>
-                    <DropdownMenuLabel className="text-sm font-semibold px-2 py-1 mb-1">Assignee</DropdownMenuLabel>
-                    <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
-                      {uniqueAssignees.map(assignee => {
-                        // Format email for display
-                        const displayName = assignee.includes('@') 
-                          ? assignee.split('@')[0].replace('.', ' ') 
-                          : assignee;
-                        
-                        const formattedName = displayName
-                          .split(' ')
-                          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-                          .join(' ');
-                        
-                        return (
-                          <DropdownMenuCheckboxItem
-                            key={assignee}
-                            checked={assigneeFilter.includes(assignee)}
-                            onCheckedChange={() => toggleAssigneeFilter(assignee)}
-                            className="rounded hover:bg-muted"
-                          >
-                            <div className="flex items-center gap-2 truncate">
-                              <div className="flex-shrink-0 h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium">
-                                {assignee.charAt(0).toUpperCase()}
-                              </div>
-                              <span className="truncate" title={assignee}>
-                                {formattedName}
-                              </span>
-                            </div>
-                          </DropdownMenuCheckboxItem>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          
-          {/* Sort dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-                <SortAsc size={14} className={cn(
-                  "transition-transform",
-                  sortDirection === 'desc' && "rotate-180"
-                )} />
-                <span>Sort</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 p-3">
-              <div className="space-y-3">
-                <div>
-                  <DropdownMenuLabel className="mb-2 text-sm font-semibold border-b pb-2">Sort by</DropdownMenuLabel>
-                  <div className="space-y-1 pt-1">
+      {!hideControls && (
+        <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2">
+          <h2 className="text-lg font-medium line-clamp-1">{title}</h2>
+          <div className="flex items-center gap-2 flex-wrap xs:flex-nowrap">
+            {/* Filter dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
+                  <Filter size={14} />
+                  <span>Filter</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 p-2">
+                <div className="mb-3">
+                  <DropdownMenuLabel className="text-sm font-semibold px-2 py-1 mb-1">Priority</DropdownMenuLabel>
+                  <div className="space-y-1">
                     <DropdownMenuCheckboxItem
-                      checked={sortOption === 'position'}
-                      onCheckedChange={() => setSortOption('position')}
-                      className="rounded hover:bg-muted px-2 py-1.5"
+                      checked={priorityFilter.includes('high')}
+                      onCheckedChange={() => togglePriorityFilter('high')}
+                      className="rounded hover:bg-muted"
                     >
-                      <div className="flex items-center justify-between w-full ml-6">
-                        <div className="flex items-center">
-                          <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
-                            <ArrowDownAZ size={16} className={sortOption === 'position' ? 'text-primary' : 'text-muted-foreground'} />
-                          </span>
-                          <span>Custom Order</span>
-                        </div>
-                        {sortOption === 'position' && (
-                          <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary ml-2">
-                            draggable
-                          </span>
-                        )}
-                      </div>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-red-500"></span>
+                        High
+                      </span>
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem
-                      checked={sortOption === 'dueDate'}
-                      onCheckedChange={() => setSortOption('dueDate')}
-                      className="rounded hover:bg-muted px-2 py-1.5"
+                      checked={priorityFilter.includes('medium')}
+                      onCheckedChange={() => togglePriorityFilter('medium')}
+                      className="rounded hover:bg-muted"
                     >
-                      <div className="flex items-center w-full ml-6">
-                        <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
-                          <Calendar size={16} className={sortOption === 'dueDate' ? 'text-primary' : 'text-muted-foreground'} />
-                        </span>
-                        <span>Due Date</span>
-                      </div>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-yellow-500"></span>
+                        Medium
+                      </span>
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem
-                      checked={sortOption === 'priority'}
-                      onCheckedChange={() => setSortOption('priority')}
-                      className="rounded hover:bg-muted px-2 py-1.5"
+                      checked={priorityFilter.includes('low')}
+                      onCheckedChange={() => togglePriorityFilter('low')}
+                      className="rounded hover:bg-muted"
                     >
-                      <div className="flex items-center w-full ml-6">
-                        <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
-                          <Flag size={16} className={sortOption === 'priority' ? 'text-primary' : 'text-muted-foreground'} />
-                        </span>
-                        <span>Priority</span>
-                      </div>
-                    </DropdownMenuCheckboxItem>
-                    <DropdownMenuCheckboxItem
-                      checked={sortOption === 'title'}
-                      onCheckedChange={() => setSortOption('title')}
-                      className="rounded hover:bg-muted px-2 py-1.5"
-                    >
-                      <div className="flex items-center w-full ml-6">
-                        <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
-                          <Text size={16} className={sortOption === 'title' ? 'text-primary' : 'text-muted-foreground'} />
-                        </span>
-                        <span>Title</span>
-                      </div>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-blue-500"></span>
+                        Low
+                      </span>
                     </DropdownMenuCheckboxItem>
                   </div>
                 </div>
                 
-                <div>
-                  <DropdownMenuLabel className="mb-2 text-sm font-semibold border-b pb-2">Direction</DropdownMenuLabel>
-                  <DropdownMenuCheckboxItem
-                    checked={sortDirection === 'desc'}
-                    onCheckedChange={toggleSortDirection}
-                    className="rounded hover:bg-muted px-2 py-1.5 mt-1"
-                  >
-                    <div className="flex items-center w-full ml-6">
-                      <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
-                        <ArrowDownAZ size={16} className={sortDirection === 'desc' ? 'text-primary rotate-180' : 'text-muted-foreground'} />
-                      </span>
-                      <span>Descending</span>
+                {uniqueAssignees.length > 0 && (
+                  <>
+                    <DropdownMenuSeparator className="my-2" />
+                    <div>
+                      <DropdownMenuLabel className="text-sm font-semibold px-2 py-1 mb-1">Assignee</DropdownMenuLabel>
+                      <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
+                        {uniqueAssignees.map(assignee => {
+                          // Format email for display
+                          const displayName = assignee.includes('@') 
+                            ? assignee.split('@')[0].replace('.', ' ') 
+                            : assignee;
+                          
+                          const formattedName = displayName
+                            .split(' ')
+                            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                            .join(' ');
+                          
+                          return (
+                            <DropdownMenuCheckboxItem
+                              key={assignee}
+                              checked={assigneeFilter.includes(assignee)}
+                              onCheckedChange={() => toggleAssigneeFilter(assignee)}
+                              className="rounded hover:bg-muted"
+                            >
+                              <div className="flex items-center gap-2 truncate">
+                                <div className="flex-shrink-0 h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium">
+                                  {assignee.charAt(0).toUpperCase()}
+                                </div>
+                                <span className="truncate" title={assignee}>
+                                  {formattedName}
+                                </span>
+                              </div>
+                            </DropdownMenuCheckboxItem>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </DropdownMenuCheckboxItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
+            {/* Sort dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+                  <SortAsc size={14} className={cn(
+                    "transition-transform",
+                    sortDirection === 'desc' && "rotate-180"
+                  )} />
+                  <span>Sort</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 p-3">
+                <div className="space-y-3">
+                  <div>
+                    <DropdownMenuLabel className="mb-2 text-sm font-semibold border-b pb-2">Sort by</DropdownMenuLabel>
+                    <div className="space-y-1 pt-1">
+                      <DropdownMenuCheckboxItem
+                        checked={sortOption === 'position'}
+                        onCheckedChange={() => setSortOption('position')}
+                        className="rounded hover:bg-muted px-2 py-1.5"
+                      >
+                        <div className="flex items-center justify-between w-full ml-6">
+                          <div className="flex items-center">
+                            <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
+                              <ArrowDownAZ size={16} className={sortOption === 'position' ? 'text-primary' : 'text-muted-foreground'} />
+                            </span>
+                            <span>Custom Order</span>
+                          </div>
+                          {sortOption === 'position' && (
+                            <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary ml-2">
+                              draggable
+                            </span>
+                          )}
+                        </div>
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={sortOption === 'dueDate'}
+                        onCheckedChange={() => setSortOption('dueDate')}
+                        className="rounded hover:bg-muted px-2 py-1.5"
+                      >
+                        <div className="flex items-center w-full ml-6">
+                          <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
+                            <Calendar size={16} className={sortOption === 'dueDate' ? 'text-primary' : 'text-muted-foreground'} />
+                          </span>
+                          <span>Due Date</span>
+                        </div>
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={sortOption === 'priority'}
+                        onCheckedChange={() => setSortOption('priority')}
+                        className="rounded hover:bg-muted px-2 py-1.5"
+                      >
+                        <div className="flex items-center w-full ml-6">
+                          <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
+                            <Flag size={16} className={sortOption === 'priority' ? 'text-primary' : 'text-muted-foreground'} />
+                          </span>
+                          <span>Priority</span>
+                        </div>
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={sortOption === 'title'}
+                        onCheckedChange={() => setSortOption('title')}
+                        className="rounded hover:bg-muted px-2 py-1.5"
+                      >
+                        <div className="flex items-center w-full ml-6">
+                          <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
+                            <Text size={16} className={sortOption === 'title' ? 'text-primary' : 'text-muted-foreground'} />
+                          </span>
+                          <span>Title</span>
+                        </div>
+                      </DropdownMenuCheckboxItem>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <DropdownMenuLabel className="mb-2 text-sm font-semibold border-b pb-2">Direction</DropdownMenuLabel>
+                    <DropdownMenuCheckboxItem
+                      checked={sortDirection === 'desc'}
+                      onCheckedChange={toggleSortDirection}
+                      className="rounded hover:bg-muted px-2 py-1.5 mt-1"
+                    >
+                      <div className="flex items-center w-full ml-6">
+                        <span className="flex items-center justify-center w-5 h-5 mr-2 flex-shrink-0">
+                          <ArrowDownAZ size={16} className={sortDirection === 'desc' ? 'text-primary rotate-180' : 'text-muted-foreground'} />
+                        </span>
+                        <span>Descending</span>
+                      </div>
+                    </DropdownMenuCheckboxItem>
+                  </div>
                 </div>
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          
-          <Button size="sm" onClick={() => setIsFormOpen(true)} className="gap-1 h-8 text-xs whitespace-nowrap">
-            <Plus size={14} />
-            Add Task
-          </Button>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            
+            <Button size="sm" onClick={() => setIsFormOpen(true)} className="gap-1 h-8 text-xs whitespace-nowrap">
+              <Plus size={14} />
+              Add Task
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
+      
+      {hideControls && (
+        <h2 className="text-lg font-medium line-clamp-1">{title}</h2>
+      )}
       
       {isSearching && (
         <div className="text-sm text-muted-foreground mb-2">
@@ -440,7 +487,7 @@ const TaskList: React.FC<TaskListProps> = ({
                 <div className="grid grid-cols-3 gap-2 mb-4 text-sm font-medium">
                   <Droppable id="todo" type="list" className="rounded-md p-2 border border-dashed border-border/50 text-center">
                     <div className="flex items-center justify-center h-8">
-                      To Do
+                      Todo
                     </div>
                   </Droppable>
                   <Droppable id="in-progress" type="list" className="rounded-md p-2 border border-dashed border-border/50 text-center">
@@ -464,9 +511,9 @@ const TaskList: React.FC<TaskListProps> = ({
                   <TaskItem 
                     key={task.id} 
                     task={task}
-                    isDraggable={true} // Always enable dragging
-                    isSelected={false}
-                    onSelect={() => {}}
+                    isDraggable={sortOption === 'position'} 
+                    isSelected={selectionProps ? selectionProps.selectedTasks.includes(task.id) : false}
+                    onSelect={selectionProps ? selectionProps.onSelectTask : undefined}
                   />
                 ))}
               </SortableContext>
@@ -507,14 +554,38 @@ const TaskList: React.FC<TaskListProps> = ({
       </AnimatePresence>
       
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Create a new task</DialogTitle>
+        <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-0 overflow-hidden flex flex-col max-h-[90vh]">
+          <DialogHeader className="px-6 pt-6 pb-3 border-b">
+            <DialogTitle className="text-lg">Create a new task</DialogTitle>
           </DialogHeader>
-          <TaskForm
-            onComplete={handleTaskComplete}
-            initialValues={{ status: status || 'todo' }}
-          />
+          <div className="px-6 py-4 overflow-y-auto flex-1">
+            <TaskForm
+              onComplete={handleTaskComplete}
+              initialValues={{ status: status || 'todo' }}
+              compact={true}
+              hideButtons={true}
+              formId="add-task-list-form"
+            />
+          </div>
+          <div className="px-6 py-4 border-t mt-auto">
+            <div className="flex justify-end space-x-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsFormOpen(false)}
+                className="h-8 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="add-task-list-form"
+                className="h-8 text-xs"
+              >
+                Create Task
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
