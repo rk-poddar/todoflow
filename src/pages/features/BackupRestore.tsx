@@ -51,7 +51,7 @@ const BackupRestore = () => {
         members,
         projects,
         exportDate: new Date().toISOString(),
-        version: '1.0'
+        version: '1.0.1'
       };
 
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -76,17 +76,22 @@ const BackupRestore = () => {
         updatedAt: formatDate(new Date(task.updatedAt), 'yyyy-MM-dd HH:mm:ss'),
         tags: task.tags.join(';'),
         assignedTo: task.assignedTo || '',
+        projectId: task.projectId || '',
         position: task.position,
-        focusSessions: task.focusSessions ? task.focusSessions.length : 0
+        completed: task.completed ? 'true' : 'false',
+        focusSessions: task.focusSessions ? JSON.stringify(task.focusSessions) : ''
       }));
 
       const membersCsv = members.map(member => ({
         id: member.id,
         name: member.name,
         email: member.email,
-        status: 'active' as const,
-        lastActive: new Date().toISOString(),
-        createdAt: new Date(member.createdAt).toISOString()
+        status: member.status,
+        lastActive: member.lastActive,
+        createdAt: member.createdAt,
+        role: member.role || '',
+        avatar: member.avatar || '',
+        initials: member.initials || ''
       }));
 
       const projectsCsv = projects.map(project => ({
@@ -109,7 +114,7 @@ const BackupRestore = () => {
           typeof value === 'string' && value.includes(',') ? `"${value}"` : value
         ).join(','))
       ].join('\n') : [
-        'id,title,description,status,priority,dueDate,createdAt,updatedAt,tags,assignedTo,position,focusSessions'
+        'id,title,description,status,priority,dueDate,createdAt,updatedAt,tags,assignedTo,projectId,position,completed,focusSessions'
       ].join('\n');
 
       const membersCsvString = membersCsv.length > 0 ? [
@@ -118,7 +123,7 @@ const BackupRestore = () => {
           typeof value === 'string' && value.includes(',') ? `"${value}"` : value
         ).join(','))
       ].join('\n') : [
-        'id,name,email,status,lastActive,createdAt'
+        'id,name,email,status,lastActive,createdAt,role,avatar,initials'
       ].join('\n');
 
       const projectsCsvString = projectsCsv.length > 0 ? [
@@ -183,7 +188,13 @@ const BackupRestore = () => {
 
         if (!tasksFile || !membersFile || !projectsFile) {
           console.error('Missing required CSV files in ZIP');
-          throw new Error('Invalid CSV backup file format');
+          playNotificationSound('error');
+          toast({
+            title: "Error",
+            description: "Invalid backup file: Missing required CSV files",
+            variant: "destructive",
+          });
+          return;
         }
 
         console.log('Found all required CSV files');
@@ -192,14 +203,34 @@ const BackupRestore = () => {
           const lines = content.split('\n').filter(line => line.trim()); // Remove empty lines
           const headers = lines[0].split(',').map(h => h.trim());
           return lines.slice(1).map(line => {
-            const values = line.split(',').map(value => {
-              value = value.trim();
-              return value.startsWith('"') && value.endsWith('"') 
-                ? value.slice(1, -1) 
-                : value;
-            });
+            // Handle quoted values properly
+            const values: string[] = [];
+            let currentValue = '';
+            let insideQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+              const char = line[i];
+              
+              if (char === '"' && (i === 0 || line[i-1] !== '\\')) {
+                insideQuotes = !insideQuotes;
+              } else if (char === ',' && !insideQuotes) {
+                values.push(currentValue.trim());
+                currentValue = '';
+              } else {
+                currentValue += char;
+              }
+            }
+            
+            // Add the last value
+            values.push(currentValue.trim());
+            
+            // Remove quotes from values if present
+            const processedValues = values.map(value => 
+              value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value
+            );
+            
             return headers.reduce((obj, header, index) => {
-              obj[header] = values[index];
+              obj[header] = index < processedValues.length ? processedValues[index] : '';
               return obj;
             }, {} as Record<string, string>);
           });
@@ -216,35 +247,49 @@ const BackupRestore = () => {
             const projectsData = parseCSV(projectsContent);
 
             // Convert CSV data to proper format
-            const tasks = tasksData.map(task => ({
-              id: task.id,
-              title: task.title,
-              description: task.description || undefined,
-              status: task.status as 'todo' | 'in-progress' | 'completed',
-              priority: task.priority as 'low' | 'medium' | 'high',
-              tags: task.tags ? task.tags.split(';') : [],
-              dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
-              createdAt: new Date(task.createdAt),
-              updatedAt: new Date(task.updatedAt),
-              position: parseInt(task.position),
-              assignedTo: task.assignedTo || undefined,
-              completed: task.status === 'completed',
-              focusSessions: Array(parseInt(task.focusSessions)).fill(null).map(() => ({
-                id: crypto.randomUUID(),
-                startTime: new Date(),
-                endTime: new Date(),
-                duration: 0,
-                completed: false
-              }))
-            }));
+            const tasks = tasksData.map(task => {
+              let focusSessions;
+              try {
+                focusSessions = task.focusSessions ? JSON.parse(task.focusSessions) : [];
+              } catch (e) {
+                // If parsing fails, create empty focus sessions 
+                focusSessions = Array(parseInt(task.focusSessions) || 0).fill(null).map(() => ({
+                  id: crypto.randomUUID(),
+                  startTime: new Date(),
+                  endTime: new Date(),
+                  duration: 0,
+                  completed: false
+                }));
+              }
+              
+              return {
+                id: task.id,
+                title: task.title,
+                description: task.description || undefined,
+                status: task.status as 'todo' | 'in-progress' | 'completed',
+                priority: task.priority as 'low' | 'medium' | 'high',
+                tags: task.tags ? task.tags.split(';') : [],
+                dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+                createdAt: new Date(task.createdAt),
+                updatedAt: new Date(task.updatedAt),
+                position: parseInt(task.position) || 0,
+                assignedTo: task.assignedTo || undefined,
+                projectId: task.projectId || undefined,
+                completed: task.completed === 'true',
+                focusSessions
+              };
+            });
 
             const members = membersData.map(member => ({
               id: member.id,
               name: member.name,
               email: member.email,
-              status: 'active' as const,
-              lastActive: new Date().toISOString(),
-              createdAt: new Date(member.createdAt).toISOString()
+              status: member.status as 'active' | 'inactive',
+              lastActive: member.lastActive,
+              createdAt: member.createdAt,
+              role: member.role || undefined,
+              avatar: member.avatar || undefined,
+              initials: member.initials || undefined
             }));
 
             const projects = projectsData.map(project => ({
@@ -252,7 +297,7 @@ const BackupRestore = () => {
               name: project.name,
               description: project.description || undefined,
               status: project.status as 'Todo' | 'In Progress' | 'Completed',
-              completion: parseInt(project.completion),
+              completion: parseInt(project.completion) || 0,
               startDate: project.startDate ? new Date(project.startDate) : undefined,
               endDate: project.endDate ? new Date(project.endDate) : undefined,
               createdAt: new Date(project.createdAt),
@@ -260,10 +305,15 @@ const BackupRestore = () => {
               teamMembers: project.teamMembers ? project.teamMembers.split(';') : []
             }));
 
+            // Validate data before setting
+            if (!validateImportData(tasks, members, projects)) {
+              throw new Error("Validation failed: Invalid data format");
+            }
+
             // Restore all data
             setTasks(tasks as Task[]);
-            setMembers(members);
-            setProjects(projects);
+            setMembers(members as TeamMember[]);
+            setProjects(projects as Project[]);
 
             // Reset the input
             event.target.value = '';
@@ -295,97 +345,76 @@ const BackupRestore = () => {
           });
         });
       }).catch(error => {
-        console.error('Error loading ZIP file:', error);
-        // Play error sound and show toast
+        console.error('Error processing ZIP file:', error);
         playNotificationSound('error');
         toast({
           title: "Error",
-          description: "Failed to load backup file",
+          description: "Failed to process backup file",
           variant: "destructive",
         });
       });
     } else if (file.name.endsWith('.json')) {
+      console.log('Processing JSON file');
       // JSON Import
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const content = e.target?.result as string;
-          const data = JSON.parse(content);
-          
+          const result = e.target?.result;
+          if (typeof result !== 'string') {
+            throw new Error('Invalid file content');
+          }
+
+          const data = JSON.parse(result);
+          console.log('Parsed JSON data:', data);
+
           // Basic validation
-          if (!data.tasks || !Array.isArray(data.tasks) ||
-              !data.members || !Array.isArray(data.members) ||
-              !data.projects || !Array.isArray(data.projects)) {
-            throw new Error('Invalid backup file format');
+          if (!data.tasks || !data.members || !data.projects) {
+            throw new Error('Invalid backup file: Missing required data');
           }
 
-          // Validate tasks
-          const isValidTask = (task: unknown): task is Task => {
-            const t = task as Partial<Task>;
-            return (
-              typeof t.id === 'string' &&
-              typeof t.title === 'string' &&
-              typeof t.status === 'string' &&
-              ['todo', 'in-progress', 'completed'].includes(t.status) &&
-              typeof t.priority === 'string' &&
-              ['low', 'medium', 'high'].includes(t.priority) &&
-              typeof t.position === 'number' &&
-              typeof t.createdAt === 'string' &&
-              typeof t.updatedAt === 'string' &&
-              Array.isArray(t.tags) &&
-              (!t.dueDate || typeof t.dueDate === 'string') &&
-              (!t.assignedTo || typeof t.assignedTo === 'string') &&
-              (!t.focusSessions || Array.isArray(t.focusSessions))
-            );
-          };
-
-          // Validate team members
-          const isValidMember = (member: unknown): member is TeamMember => {
-            const m = member as Partial<TeamMember>;
-            return (
-              typeof m.id === 'string' &&
-              typeof m.name === 'string' &&
-              typeof m.email === 'string' &&
-              (m.status === 'active' || m.status === 'inactive') &&
-              typeof m.lastActive === 'string' &&
-              typeof m.createdAt === 'string'
-            );
-          };
-
-          // Validate projects
-          const isValidProject = (project: unknown): project is Project => {
-            const p = project as Partial<Project>;
-            return (
-              typeof p.id === 'string' &&
-              typeof p.name === 'string' &&
-              typeof p.status === 'string' &&
-              ['Todo', 'In Progress', 'Completed'].includes(p.status) &&
-              typeof p.completion === 'number' &&
-              typeof p.createdAt === 'string' &&
-              typeof p.updatedAt === 'string' &&
-              Array.isArray(p.teamMembers) &&
-              (!p.description || typeof p.description === 'string') &&
-              (!p.startDate || typeof p.startDate === 'string') &&
-              (!p.endDate || typeof p.endDate === 'string')
-            );
-          };
-
-          if (!data.tasks.every(isValidTask)) {
-            throw new Error('Invalid task format in backup file');
+          // Validate data before setting
+          if (!validateImportData(data.tasks, data.members, data.projects)) {
+            throw new Error("Validation failed: Invalid data format");
           }
 
-          if (!data.members.every(isValidMember)) {
-            throw new Error('Invalid team member format in backup file');
-          }
+          // Convert date strings to Date objects
+          const tasks = data.tasks.map((task: Task) => ({
+            ...task,
+            dueDate: task.dueDate ? new Date(task.dueDate) : undefined,
+            createdAt: new Date(task.createdAt),
+            updatedAt: new Date(task.updatedAt),
+            // Ensure each task has required properties
+            status: task.status || 'todo',
+            priority: task.priority || 'medium',
+            tags: task.tags || [],
+            position: task.position || 0,
+            completed: !!task.completed
+          }));
 
-          if (!data.projects.every(isValidProject)) {
-            throw new Error('Invalid project format in backup file');
-          }
+          const members = data.members.map((member: TeamMember) => ({
+            ...member,
+            // Ensure members have required properties
+            status: member.status || 'active',
+            lastActive: member.lastActive || new Date().toISOString(),
+            createdAt: member.createdAt || new Date().toISOString()
+          }));
 
-          // Restore all data
-          setTasks(data.tasks);
-          setMembers(data.members);
-          setProjects(data.projects);
+          const projects = data.projects.map((project: Project) => ({
+            ...project,
+            startDate: project.startDate ? new Date(project.startDate) : undefined,
+            endDate: project.endDate ? new Date(project.endDate) : undefined,
+            createdAt: new Date(project.createdAt),
+            updatedAt: new Date(project.updatedAt),
+            // Ensure projects have required properties
+            status: project.status || 'Todo',
+            completion: project.completion || 0,
+            teamMembers: project.teamMembers || []
+          }));
+
+          // Set the data
+          setTasks(tasks);
+          setMembers(members);
+          setProjects(projects);
 
           // Reset the input
           event.target.value = '';
@@ -416,6 +445,52 @@ const BackupRestore = () => {
         description: "Unsupported file format. Please use .json or .zip (for CSV) files.",
         variant: "destructive",
       });
+    }
+  };
+
+  // Helper function to validate imported data
+  const validateImportData = (tasks: Task[], members: TeamMember[], projects: Project[]): boolean => {
+    try {
+      // Check if tasks have required properties
+      const isValidTask = (task: Task): boolean => {
+        return typeof task.id === 'string' &&
+          typeof task.title === 'string' &&
+          ['todo', 'in-progress', 'completed'].includes(task.status) &&
+          ['low', 'medium', 'high'].includes(task.priority) &&
+          Array.isArray(task.tags) &&
+          typeof task.position === 'number';
+      };
+
+      // Check if members have required properties
+      const isValidMember = (member: TeamMember): boolean => {
+        return typeof member.id === 'string' &&
+          typeof member.name === 'string' &&
+          typeof member.email === 'string' &&
+          ['active', 'inactive'].includes(member.status) &&
+          typeof member.lastActive === 'string' &&
+          typeof member.createdAt === 'string';
+      };
+
+      // Check if projects have required properties
+      const isValidProject = (project: Project): boolean => {
+        return typeof project.id === 'string' &&
+          typeof project.name === 'string' &&
+          ['Todo', 'In Progress', 'Completed'].includes(project.status) &&
+          typeof project.completion === 'number' &&
+          Array.isArray(project.teamMembers);
+      };
+
+      // Validate a sample of items (first 5 or all if less)
+      const taskSample = tasks.slice(0, Math.min(5, tasks.length));
+      const memberSample = members.slice(0, Math.min(5, members.length));
+      const projectSample = projects.slice(0, Math.min(5, projects.length));
+
+      return (tasks.length === 0 || taskSample.every(isValidTask)) &&
+        (members.length === 0 || memberSample.every(isValidMember)) &&
+        (projects.length === 0 || projectSample.every(isValidProject));
+    } catch (error) {
+      console.error('Validation error:', error);
+      return false;
     }
   };
 
