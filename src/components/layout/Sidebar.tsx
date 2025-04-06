@@ -385,10 +385,10 @@ const Sidebar = () => {
   return (
     <aside
       className={cn(
-        'fixed top-16 bottom-0 left-0 z-30 flex h-[calc(100%-4rem)] flex-col border-r border-border/40 bg-background transition-all duration-300 ease-in-out',
+        'fixed top-16 bottom-0 left-0 z-30 flex h-[calc(100%-4rem)] flex-col border-r border-border/40 bg-background',
         sidebarOpen 
-          ? 'w-64 translate-x-0' 
-          : '-translate-x-full md:w-16 md:translate-x-0'
+          ? 'w-64 translate-x-0 transition-transform duration-300' 
+          : '-translate-x-full md:w-16 md:translate-x-0 transition-transform duration-300'
       )}
     >
       {sidebarContent}

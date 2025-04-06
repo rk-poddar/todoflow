@@ -230,7 +230,18 @@ export const routes: AppRoute[] = [
   ...featureRoutes,
   {
     path: "*",
-    element: withSuspense(NotFound),
+    element: (
+      <>
+        <SignedIn>
+          <ProtectedRoute>
+            {withSuspense(NotFound)}
+          </ProtectedRoute>
+        </SignedIn>
+        <SignedOut>
+          {withSuspense(NotFound)}
+        </SignedOut>
+      </>
+    ),
     errorElement: <RouteErrorBoundary />,
   },
 ]; 

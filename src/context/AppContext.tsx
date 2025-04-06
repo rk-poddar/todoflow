@@ -111,11 +111,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   // Save theme to localStorage when it changes and update document class
   useEffect(() => {
     localStorage.setItem('theme', theme);
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    
+    // Use requestAnimationFrame to ensure DOM updates happen in one batch
+    // This prevents flicker when switching themes
+    requestAnimationFrame(() => {
+      // Set data-theme attribute for CSS
+      document.documentElement.setAttribute('data-theme', theme);
+      
+      // Update class for backward compatibility
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
   }, [theme]);
 
   // Memoize callbacks to prevent them from causing re-renders

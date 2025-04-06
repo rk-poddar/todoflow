@@ -406,15 +406,39 @@ const TaskItem: React.FC<TaskItemProps> = ({
       </motion.div>
         
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Edit task</DialogTitle>
+        <DialogContent className="sm:max-w-[600px] max-w-[95vw] p-0 overflow-hidden flex flex-col max-h-[90vh]">
+          <DialogHeader className="px-6 pt-6 pb-3 border-b">
+            <DialogTitle className="text-lg">Edit task</DialogTitle>
           </DialogHeader>
-          <TaskForm
-            onComplete={handleUpdateTask}
-            onCancel={() => setIsEditDialogOpen(false)}
-            initialValues={task}
-          />
+          <div className="px-6 py-4 overflow-y-auto flex-1">
+            <TaskForm
+              onComplete={handleUpdateTask}
+              onCancel={() => setIsEditDialogOpen(false)}
+              initialValues={task}
+              compact={true}
+              hideButtons={true}
+              formId="edit-task-form"
+            />
+          </div>
+          <div className="px-6 py-4 border-t mt-auto">
+            <div className="flex justify-end space-x-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditDialogOpen(false)}
+                className="h-8 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                form="edit-task-form"
+                className="h-8 text-xs"
+              >
+                Update Task
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </TooltipProvider>
